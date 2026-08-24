@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>유저 운영툴 - Armii Admin</title>
+    <link href="https://hangeul.pstatic.net/hangeul_static/css/nanum-square-round.css" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-functions-compat.js"></script>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'NanumSquareRoundB', sans-serif;
+            background: #f4f4f4;
+            padding: 20px;
+            color: #333;
+            margin: 0;
+        }
+        .wrap { max-width: 960px; margin: 0 auto; }
+        .card {
+            background: #fff;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            margin-bottom: 18px;
+        }
+        h1 { color: #FF8080; margin: 0 0 20px; font-size: 1.6rem; }
+        h3 { margin: 0 0 14px; color: #555; border-bottom: 2px solid #eee; padding-bottom: 8px; }
+        label { display: block; font-size: 0.88rem; color: #666; margin-bottom: 6px; }
+        input, select, textarea {
+            width: 100%;
+            padding: 9px 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 0.95rem;
+        }
+        textarea { resize: vertical; min-height: 60px; }
+        .row { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
+        .row > * { flex: 1; min-width: 120px; }
+        button {
+            padding: 10px 18px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: bold;
+        }
+        .btn-primary { background: #4A90E2; color: #fff; }
+        .btn-primary:hover { background: #3a7bc8; }
+        .btn-danger { background: #dc3545; color: #fff; }
+        .btn-success { background: #28a745; color: #fff; }
+        .btn-secondary { background: #ccc; color: #333; }
+        .btn-primary:disabled, .btn-danger:disabled, .btn-success:disabled {
+            opacity: 0.5; cursor: not-allowed;
+        }
+        .status-chip {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        .status-ok { background: #d4edda; color: #155724; }
+        .status-ban { background: #f8d7da; color: #721c24; }
+        .profile-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+            margin-top: 12px;
+        }
+        .profile-cell {
+            background: #f9f9f9;
+            padding: 12px;
+            border-radius: 8px;
+        }
+        .profile-cell .lbl {
+            font-size: 0.78rem;
+            color: #888;
+            margin-bottom: 4px;
+        }
+        .profile-cell .val {
+            font-size: 1rem;
+            font-weight: bold;
+            word-break: break-all;
+        }
+        .badge-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            margin-top: 6px;
+        }
+        .badge-chip {
+            background: #eef;
+            color: #446;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.75rem;
+        }
+        .muted { color: #999; font-style: italic; }
+        .hidden { display: none !important; }
+        .search-results {
+            margin-top: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .search-result-row {
+            padding: 10px 12px;
+            border: 1px solid #e5e5e5;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+        .search-result-row:hover { background: #f0f7ff; }
+        /* 확인 모달 */
+        .modal-overlay {
+            position: fixed; inset: 0;
+            background: rgba(0,0,0,0.5);
+            display: flex; align-items: center; justify-content: center;
+            z-index: 9999;
+        }
+        .modal-box {
+            background: #fff; padding: 24px;
+            border-radius: 12px;
+            max-width: 500px; width: 90%;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .modal-box h4 { margin: 0 0 12px; color: #FF8080; }
+        .modal-box .preview {
+            background: #fff3cd; padding: 14px; border-radius: 8px;
+            margin: 12px 0; font-size: 0.95rem; line-height: 1.6;
+        }
+        .modal-box .diff-before { color: #888; }
+        .modal-box .diff-after { color: #28a745; font-weight: bold; }
+        .modal-box .diff-down { color: #dc3545; font-weight: bold; }
+        .modal-actions {
+            display: flex; gap: 10px; justify-content: flex-end;
+            margin-top: 16px;
+        }
+        /* 로그 테이블 */
+        .log-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+        .log-table th, .log-table td {
+            padding: 8px;
+            border-bottom: 1px solid #eee;
+            text-align: left;
+            vertical-align: top;
+        }
+        .log-table th { background: #f9f9f9; }
+        /* 에러 박스 - 컨테이너 초과 방지 */
+        .err-box {
+            background: #fff5f5;
+            border: 1px solid #f5c2c7;
+            border-radius: 8px;
+            padding: 10px 12px;
+            color: #842029;
+            font-size: 0.88rem;
+            max-width: 100%;
+            overflow: hidden;
+        }
+        .err-box-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+        .err-box-title { font-weight: bold; }
+        .err-box-copy {
+            padding: 3px 10px;
+            font-size: 0.78rem;
+            background: #842029;
+            color: #fff;
+            border-radius: 6px;
+            white-space: nowrap;
+        }
+        .err-box-copy:hover { background: #5a161b; }
+        .err-box-msg {
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            word-break: break-all;
+            line-height: 1.45;
+            font-family: ui-monospace, Consolas, monospace;
+            font-size: 0.82rem;
+            background: #fff;
+            padding: 6px 8px;
+            border-radius: 4px;
+        }
+        .err-box-msg.expanded {
+            -webkit-line-clamp: unset;
+            overflow: auto;
+            max-height: 200px;
+        }
+        .err-box-hint {
+            margin-top: 6px;
+            font-size: 0.78rem;
+            color: #6c757d;
+        }
+        .err-box-toggle {
+            background: none;
+            border: none;
+            color: #842029;
+            text-decoration: underline;
+            padding: 0;
+            font-size: 0.78rem;
+            cursor: pointer;
+        }
+
+        .nav-home {
+            background: #fff;
+            color: #4A90E2;
+            padding: 7px 14px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 600;
+            font-family: inherit;
+            margin-right: 8px;
+            display: inline-block;
+            flex: 0 0 auto;
+            min-width: auto;
+            border: 1.5px solid #4A90E2;
+            transition: background 0.15s, color 0.15s;
+        }
+        .nav-home:hover {
+            background: #4A90E2;
+            color: #fff;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="wrap">
+    <h1>🛠 유저 운영툴</h1>
+
+    <!-- 인증 상태 -->
+    <div class="card">
+        <div class="row">
+            <a href="admin.html" class="nav-home">🏠 홈</a>
+            <div style="flex: 3;">
+                <div id="authStatus" style="padding: 10px 0; color: #555;">🔒 로그인 필요</div>
+            </div>
+            <button id="btnLogin" class="btn-primary" onclick="adminLogin()">Google 로그인</button>
+            <button id="btnLogout" class="btn-secondary hidden" onclick="adminLogout()">로그아웃</button>
+        </div>
+    </div>
+
+    <!-- 검색 섹션 -->
+    <div class="card" id="sectionSearch">
+        <h3>🔍 유저 검색</h3>
+        <div class="row">
+            <div style="flex: 1;">
+                <label>검색 기준</label>
+                <select id="searchField">
+                    <option value="uid">UID</option>
+                    <option value="email">이메일</option>
+                    <option value="displayName">닉네임</option>
+                </select>
+            </div>
+            <div style="flex: 3;">
+                <label>검색어</label>
+                <input id="searchValue" type="text" placeholder="UID / email / 닉네임 입력 후 Enter">
+            </div>
+            <button class="btn-primary" onclick="doSearch()">검색</button>
+        </div>
+        <div id="searchResults" class="search-results"></div>
+    </div>
+
+    <!-- 전체 유저 목록 (T9) -->
+    <div class="card" id="sectionAllUsers">
+        <h3>👥 전체 유저 목록</h3>
+        <div class="row">
+            <div style="flex: 2;">
+                <label>정렬 기준</label>
+                <select id="listSortBy">
+                    <option value="createdAt">최근 가입순</option>
+                    <option value="lastLoginDate">최근 로그인순</option>
+                    <option value="point">포인트 많은 순</option>
+                    <option value="gem">젬 많은 순</option>
+                </select>
+            </div>
+            <div style="flex: 1;">
+                <label>페이지 크기</label>
+                <select id="listPageSize">
+                    <option value="25">25</option>
+                    <option value="50" selected>50</option>
+                    <option value="100">100</option>
+                </select>
+            </div>
+            <button class="btn-primary" onclick="loadUserListFresh()">불러오기</button>
+        </div>
+        <div id="listSummary" style="margin-top:10px; color:#666; font-size:0.85rem;"></div>
+        <div id="listBody" style="margin-top:10px;"><span class="muted">관리자 로그인 후 '불러오기' 버튼을 누르세요.</span></div>
+        <div style="margin-top:12px; text-align:center;">
+            <button id="btnLoadMore" class="btn-secondary hidden" onclick="loadUserListMore()">더 불러오기</button>
+        </div>
+    </div>
+
+    <!-- 프로필 카드 -->
+    <div class="card hidden" id="sectionProfile">
+        <h3>👤 유저 프로필</h3>
+        <div id="profileBody"></div>
+    </div>
+
+    <!-- 잔액 조정 (T6) -->
+    <div class="card hidden" id="sectionBalance">
+        <h3>💰 잔액 조정</h3>
+        <div class="row">
+            <div style="flex: 1;">
+                <label>종류</label>
+                <select id="balCurrency">
+                    <option value="point">point</option>
+                    <option value="gem">gem</option>
+                </select>
+            </div>
+            <div style="flex: 2;">
+                <label>증감 값 (+지급 / -회수, 정수)</label>
+                <input id="balDelta" type="number" step="1" placeholder="예: +500 또는 -100">
+            </div>
+        </div>
+        <div style="margin-top: 12px;">
+            <label>사유 (필수, 2자 이상)</label>
+            <textarea id="balReason" placeholder="예: 이벤트 보상 / 환불 처리 / 어뷰징 회수"></textarea>
+        </div>
+        <div style="margin-top: 12px;">
+            <button class="btn-primary" onclick="previewBalance()">조회 → 확인</button>
+        </div>
+    </div>
+
+    <!-- 밴 토글 (T7) -->
+    <div class="card hidden" id="sectionBan">
+        <h3>🚫 밴 토글</h3>
+        <div>
+            <label>사유 (필수, 2자 이상)</label>
+            <textarea id="banReason" placeholder="예: 어뷰징 / 정책 위반"></textarea>
+        </div>
+        <div style="margin-top: 12px;">
+            <button id="btnToggleBan" class="btn-danger" onclick="previewBan()">밴 상태 토글</button>
+        </div>
+    </div>
+
+    <!-- 감사 로그 (T8) -->
+    <div class="card hidden" id="sectionLogs">
+        <h3>📋 감사 로그 (해당 유저 최근 100건)</h3>
+        <div id="logBody"><span class="muted">로딩 중...</span></div>
+    </div>
+</div>
+
+<script>
+// ==========================================
+// Firebase 초기화
+// ==========================================
+const firebaseConfig = {
+    apiKey: "AIzaSyCXMgnGNre88yJaiZKztllyw5C32CpT5sY",
+    authDomain: "armii-a84c1.firebaseapp.com",
+    projectId: "armii-a84c1",
+    storageBucket: "armii-a84c1.firebasestorage.app",
+    messagingSenderId: "702609400820",
+    appId: "1:702609400820:web:2743d1c316e2b513f0cfa1"
+};
+
+if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+const fsDb = firebase.firestore();
+const fsAuth = firebase.auth();
+const fsFunctions = firebase.app().functions('asia-southeast1');
+
+const callAdjustBalance = fsFunctions.httpsCallable('adminAdjustBalance');
+const callSetBanned = fsFunctions.httpsCallable('adminSetBanned');
+
+let currentAdmin = null;
+let isAdmin = false;
+let currentTarget = null; // { uid, data }
+
+// ==========================================
+// 인증
+// ==========================================
+fsAuth.onAuthStateChanged(async (user) => {
+    const authStatus = document.getElementById('authStatus');
+    const btnLogin = document.getElementById('btnLogin');
+    const btnLogout = document.getElementById('btnLogout');
+
+    if (user) {
+        currentAdmin = user;
+        try {
+            const snap = await fsDb.collection('admins').doc(user.uid).get();
+            isAdmin = snap.exists;
+        } catch (e) { isAdmin = false; }
+
+        if (isAdmin) {
+            authStatus.innerHTML = `✅ <strong>${user.displayName || user.email}</strong> (관리자)`;
+            authStatus.style.color = '#28a745';
+        } else {
+            authStatus.innerHTML = `⚠️ 관리자 권한 없음. UID: <code>${user.uid}</code>`;
+            authStatus.style.color = '#dc3545';
+        }
+        btnLogin.classList.add('hidden');
+        btnLogout.classList.remove('hidden');
+    } else {
+        currentAdmin = null;
+        isAdmin = false;
+        authStatus.innerHTML = '🔒 로그인 필요';
+        authStatus.style.color = '#555';
+        btnLogin.classList.remove('hidden');
+        btnLogout.classList.add('hidden');
+        resetTarget();
+    }
+});
+
+async function adminLogin() {
+    const provider = new firebase.auth.GoogleAuthProvider();
+    try { await fsAuth.signInWithPopup(provider); }
+    catch (e) { alert('로그인 실패: ' + e.message); }
+}
+
+async function adminLogout() {
+    await fsAuth.signOut();
+}
+
+function ensureAdmin() {
+    if (!isAdmin) {
+        alert('관리자 권한이 필요합니다.');
+        return false;
+    }
+    return true;
+}
+
+// ==========================================
+// 검색 (T5)
+// ==========================================
+async function doSearch() {
+    if (!ensureAdmin()) return;
+    const field = document.getElementById('searchField').value;
+    const value = document.getElementById('searchValue').value.trim();
+    if (!value) { alert('검색어를 입력하세요.'); return; }
+
+    const resultsEl = document.getElementById('searchResults');
+    resultsEl.innerHTML = '<span class="muted">검색 중...</span>';
+
+    try {
+        let matches = [];
+        if (field === 'uid') {
+            const snap = await fsDb.collection('users').doc(value).get();
+            if (snap.exists) matches = [{ uid: snap.id, data: snap.data() }];
+        } else {
+            const snap = await fsDb.collection('users').where(field, '==', value).limit(20).get();
+            snap.forEach(d => matches.push({ uid: d.id, data: d.data() }));
+        }
+
+        if (matches.length === 0) {
+            resultsEl.innerHTML = '<span class="muted">결과 없음</span>';
+            return;
+        }
+
+        resultsEl.innerHTML = matches.map(m => `
+            <div class="search-result-row" onclick="selectTarget('${m.uid}')">
+                <strong>${escapeHtml(m.data.displayName || '(이름 없음)')}</strong>
+                <span style="color:#888; margin-left:8px;">${escapeHtml(m.data.email || '')}</span>
+                <span class="status-chip ${m.data.banned ? 'status-ban' : 'status-ok'}" style="float:right;">
+                    ${m.data.banned ? '🚫 BANNED' : '✅ ACTIVE'}
+                </span>
+                <div style="color:#aaa; font-size:0.8rem; margin-top:4px;">${m.uid}</div>
+            </div>
+        `).join('');
+    } catch (e) {
+        resultsEl.innerHTML = renderErrorBox('검색 실패', e.message);
+    }
+}
+
+document.getElementById('searchValue').addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') doSearch();
+});
+
+async function selectTarget(uid) {
+    if (!ensureAdmin()) return;
+    try {
+        const snap = await fsDb.collection('users').doc(uid).get();
+        if (!snap.exists) { alert('유저를 찾을 수 없습니다.'); return; }
+        currentTarget = { uid, data: snap.data() };
+        renderProfile();
+        document.getElementById('sectionProfile').classList.remove('hidden');
+        document.getElementById('sectionBalance').classList.remove('hidden');
+        document.getElementById('sectionBan').classList.remove('hidden');
+        document.getElementById('sectionLogs').classList.remove('hidden');
+        loadLogs(uid);
+    } catch (e) { alert('로드 실패: ' + e.message); }
+}
+
+function resetTarget() {
+    currentTarget = null;
+    document.getElementById('sectionProfile').classList.add('hidden');
+    document.getElementById('sectionBalance').classList.add('hidden');
+    document.getElementById('sectionBan').classList.add('hidden');
+    document.getElementById('sectionLogs').classList.add('hidden');
+    document.getElementById('searchResults').innerHTML = '';
+}
+
+function renderProfile() {
+    if (!currentTarget) return;
+    const { uid, data } = currentTarget;
+    const stats = data.stats || {};
+    const pointIds = stats.pointDownloadIds || [];
+    const paidIds = stats.paidDownloadIds || [];
+
+    const banChip = data.banned
+        ? '<span class="status-chip status-ban">🚫 BANNED</span>'
+        : '<span class="status-chip status-ok">✅ ACTIVE</span>';
+
+    document.getElementById('btnToggleBan').textContent = data.banned ? '언밴 (해제)' : '밴 처리';
+    document.getElementById('btnToggleBan').className = data.banned ? 'btn-success' : 'btn-danger';
+
+    document.getElementById('profileBody').innerHTML = `
+        <div class="row">
+            <div style="flex: 3;">
+                <div style="font-size: 1.3rem; font-weight: bold;">${escapeHtml(data.displayName || '(이름 없음)')}</div>
+                <div style="color: #888; font-size: 0.9rem;">${escapeHtml(data.email || '')}</div>
+                <div style="color: #aaa; font-size: 0.78rem; margin-top: 4px;"><code>${uid}</code></div>
+            </div>
+            <div style="text-align: right;">${banChip}</div>
+        </div>
+        <div class="profile-grid">
+            <div class="profile-cell">
+                <div class="lbl">⭐ Point</div>
+                <div class="val">${(data.point || 0).toLocaleString()}</div>
+            </div>
+            <div class="profile-cell">
+                <div class="lbl">💎 Gem</div>
+                <div class="val">${(data.gem || 0).toLocaleString()}</div>
+            </div>
+            <div class="profile-cell">
+                <div class="lbl">가입일</div>
+                <div class="val" style="font-size:0.9rem;">${escapeHtml(data.createdAt || '-')}</div>
+            </div>
+            <div class="profile-cell">
+                <div class="lbl">최근 로그인</div>
+                <div class="val" style="font-size:0.9rem;">${escapeHtml(data.lastLoginDate || '-')}</div>
+            </div>
+            <div class="profile-cell">
+                <div class="lbl">총 로그인일 / Streak</div>
+                <div class="val">${data.totalLoginDays || 0}일 / 🔥${data.streak || 0}</div>
+            </div>
+            <div class="profile-cell">
+                <div class="lbl">등급</div>
+                <div class="val" style="font-size:0.9rem;">${escapeHtml(data.grade || '-')}</div>
+            </div>
+            <div class="profile-cell" style="grid-column: 1/-1;">
+                <div class="lbl">보유 도안 (point ${pointIds.length}개 / paid ${paidIds.length}개) — 읽기 전용</div>
+                <div style="font-size:0.85rem; margin-top:4px;">
+                    <strong>Point:</strong> ${pointIds.length ? pointIds.map(escapeHtml).join(', ') : '<span class="muted">없음</span>'}<br>
+                    <strong>Paid:</strong> ${paidIds.length ? paidIds.map(escapeHtml).join(', ') : '<span class="muted">없음</span>'}
+                </div>
+            </div>
+            <div class="profile-cell" style="grid-column: 1/-1;">
+                <div class="lbl">뱃지</div>
+                <div class="badge-list">
+                    ${(data.badges || []).map(b => `<span class="badge-chip">${escapeHtml(b)}</span>`).join('') || '<span class="muted">없음</span>'}
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+// ==========================================
+// 전체 유저 목록 (T9) - cursor 페이지네이션
+// ==========================================
+let listState = {
+    sortBy: 'createdAt',
+    pageSize: 50,
+    lastDoc: null,
+    totalLoaded: 0,
+};
+
+async function loadUserListFresh() {
+    if (!ensureAdmin()) return;
+    listState.sortBy = document.getElementById('listSortBy').value;
+    listState.pageSize = parseInt(document.getElementById('listPageSize').value, 10) || 50;
+    listState.lastDoc = null;
+    listState.totalLoaded = 0;
+
+    document.getElementById('listBody').innerHTML = '<span class="muted">로딩 중...</span>';
+    document.getElementById('btnLoadMore').classList.add('hidden');
+    document.getElementById('listSummary').textContent = '';
+
+    await _fetchUserListPage(true);
+}
+
+async function loadUserListMore() {
+    if (!ensureAdmin()) return;
+    await _fetchUserListPage(false);
+}
+
+async function _fetchUserListPage(isFirst) {
+    const { sortBy, pageSize, lastDoc } = listState;
+    console.log('[userAdmin] 쿼리 실행', { sortBy, pageSize, isFirst, hasLastDoc: !!lastDoc });
+    try {
+        let q = fsDb.collection('users').orderBy(sortBy, 'desc').limit(pageSize);
+        if (lastDoc) q = q.startAfter(lastDoc);
+        const snap = await q.get();
+        console.log('[userAdmin] 쿼리 결과', { size: snap.size, empty: snap.empty });
+
+        if (snap.empty && isFirst) {
+            document.getElementById('listBody').innerHTML = `
+                <div style="color:#dc3545; padding:12px; background:#fff5f5; border-radius:8px;">
+                    <strong>조회 결과 0건.</strong> 다음을 확인하세요:
+                    <ol style="margin:8px 0 0 20px; padding:0;">
+                        <li>Firestore rules가 배포됐는지 (<code>firebase deploy --only firestore:rules</code>)</li>
+                        <li>Firebase 콘솔의 <code>admins</code> 컬렉션에 본인 UID 문서가 있는지</li>
+                        <li>정렬 기준 <code>${escapeHtml(sortBy)}</code> 필드가 유저 문서에 있는지 (없으면 쿼리에서 제외됨)</li>
+                        <li>DB에 실제 users 문서가 있는지 (Firebase 콘솔에서 직접 확인)</li>
+                    </ol>
+                </div>`;
+            return;
+        }
+
+        const rows = [];
+        snap.forEach(doc => {
+            const d = doc.data();
+            const banChip = d.banned
+                ? '<span class="status-chip status-ban">BAN</span>'
+                : '<span class="status-chip status-ok">OK</span>';
+            rows.push(`
+                <tr>
+                    <td>${escapeHtml(d.displayName || '(이름 없음)')}</td>
+                    <td style="font-size:0.82rem; color:#666;">${escapeHtml(d.email || '-')}</td>
+                    <td style="text-align:right;">${(d.point || 0).toLocaleString()}</td>
+                    <td style="text-align:right;">${(d.gem || 0).toLocaleString()}</td>
+                    <td style="font-size:0.82rem;">${escapeHtml((d.createdAt || '').slice(0, 10))}</td>
+                    <td style="font-size:0.82rem;">${escapeHtml(d.lastLoginDate || '-')}</td>
+                    <td>${banChip}</td>
+                    <td><button class="btn-primary" style="padding:4px 10px; font-size:0.8rem;" onclick="selectTarget('${doc.id}')">선택</button></td>
+                </tr>
+            `);
+        });
+
+        const body = document.getElementById('listBody');
+        if (isFirst) {
+            body.innerHTML = `
+                <table class="log-table">
+                    <thead>
+                        <tr>
+                            <th>이름</th><th>이메일</th><th>Point</th><th>Gem</th>
+                            <th>가입일</th><th>최근로그인</th><th>상태</th><th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="listTbody">${rows.join('')}</tbody>
+                </table>
+            `;
+        } else {
+            document.getElementById('listTbody').insertAdjacentHTML('beforeend', rows.join(''));
+        }
+
+        listState.totalLoaded += snap.size;
+        listState.lastDoc = snap.docs[snap.docs.length - 1] || listState.lastDoc;
+
+        const fetchedThisPage = snap.size;
+        document.getElementById('listSummary').textContent =
+            `현재 ${listState.totalLoaded}명 로드됨 · 정렬: ${sortBy}`;
+
+        const btnMore = document.getElementById('btnLoadMore');
+        if (fetchedThisPage < pageSize) {
+            btnMore.classList.add('hidden');
+            document.getElementById('listSummary').textContent += ' · 마지막 페이지';
+        } else {
+            btnMore.classList.remove('hidden');
+        }
+    } catch (e) {
+        console.error('[userAdmin] 목록 로드 실패', e);
+        let hint = '';
+        if (e.code === 'permission-denied' || /permission/i.test(e.message)) {
+            hint = '→ Firestore rules 문제. <code>firebase deploy --only firestore:rules</code> 실행 후 재시도.';
+        } else if (e.code === 'failed-precondition' || /index/i.test(e.message)) {
+            hint = '→ 복합 인덱스 필요. 에러 메시지 복사 → 링크 클릭해서 생성.';
+        }
+        document.getElementById('listBody').innerHTML = renderErrorBox('목록 로드 실패', e.message, hint);
+    }
+}
+
+// ==========================================
+// 2단계 확인 모달 헬퍼
+// ==========================================
+function showConfirm(title, previewHtml, onConfirm) {
+    const overlay = document.createElement('div');
+    overlay.className = 'modal-overlay';
+    overlay.innerHTML = `
+        <div class="modal-box">
+            <h4>${escapeHtml(title)}</h4>
+            <div class="preview">${previewHtml}</div>
+            <div class="modal-actions">
+                <button class="btn-secondary" data-act="cancel">취소</button>
+                <button class="btn-primary" data-act="confirm">실행</button>
+            </div>
+        </div>`;
+    document.body.appendChild(overlay);
+
+    overlay.querySelector('[data-act="cancel"]').onclick = () => overlay.remove();
+    overlay.querySelector('[data-act="confirm"]').onclick = async () => {
+        const btn = overlay.querySelector('[data-act="confirm"]');
+        btn.disabled = true; btn.textContent = '처리 중...';
+        try {
+            await onConfirm();
+            overlay.remove();
+        } catch (e) {
+            alert('실패: ' + (e.message || e));
+            btn.disabled = false; btn.textContent = '실행';
+        }
+    };
+}
+
+// ==========================================
+// 잔액 조정 (T6)
+// ==========================================
+function previewBalance() {
+    if (!ensureAdmin() || !currentTarget) return;
+    const currency = document.getElementById('balCurrency').value;
+    const delta = parseInt(document.getElementById('balDelta').value, 10);
+    const reason = document.getElementById('balReason').value.trim();
+
+    if (!Number.isInteger(delta) || delta === 0) { alert('증감 값은 0이 아닌 정수여야 합니다.'); return; }
+    if (reason.length < 2) { alert('사유를 2자 이상 입력하세요.'); return; }
+
+    const before = currentTarget.data[currency] || 0;
+    const after = before + delta;
+    if (after < 0) { alert(`잔액 부족: 현재 ${before}, 조정 후 ${after}는 음수가 됩니다.`); return; }
+
+    const sign = delta > 0 ? '+' : '';
+    const diffClass = delta > 0 ? 'diff-after' : 'diff-down';
+    const preview = `
+        <strong>${escapeHtml(currentTarget.data.displayName || currentTarget.uid)}</strong><br>
+        <code>${currentTarget.uid}</code><br><br>
+        ${currency}: <span class="diff-before">${before.toLocaleString()}</span>
+        → <span class="${diffClass}">${after.toLocaleString()}</span>
+        <span class="${diffClass}">(${sign}${delta.toLocaleString()})</span><br>
+        사유: ${escapeHtml(reason)}
+    `;
+
+    showConfirm('잔액 조정 확인', preview, async () => {
+        const res = await callAdjustBalance({ targetUid: currentTarget.uid, currency, delta, reason });
+        if (res.data && res.data.ok) {
+            currentTarget.data[currency] = res.data.after;
+            renderProfile();
+            document.getElementById('balDelta').value = '';
+            document.getElementById('balReason').value = '';
+            loadLogs(currentTarget.uid);
+        }
+    });
+}
+
+// ==========================================
+// 밴 토글 (T7)
+// ==========================================
+function previewBan() {
+    if (!ensureAdmin() || !currentTarget) return;
+    const reason = document.getElementById('banReason').value.trim();
+    if (reason.length < 2) { alert('사유를 2자 이상 입력하세요.'); return; }
+
+    const nextBanned = !currentTarget.data.banned;
+    const action = nextBanned ? '밴 처리' : '언밴 (해제)';
+    const preview = `
+        <strong>${escapeHtml(currentTarget.data.displayName || currentTarget.uid)}</strong><br>
+        <code>${currentTarget.uid}</code><br><br>
+        상태: <span class="diff-before">${currentTarget.data.banned ? 'BANNED' : 'ACTIVE'}</span>
+        → <span class="${nextBanned ? 'diff-down' : 'diff-after'}">${nextBanned ? 'BANNED' : 'ACTIVE'}</span><br>
+        사유: ${escapeHtml(reason)}<br><br>
+        <em>⚠ Firebase Auth disabled도 함께 토글됩니다 (로그인 차단).</em>
+    `;
+
+    showConfirm(`${action} 확인`, preview, async () => {
+        const res = await callSetBanned({ targetUid: currentTarget.uid, banned: nextBanned, reason });
+        if (res.data && res.data.ok) {
+            currentTarget.data.banned = nextBanned;
+            renderProfile();
+            document.getElementById('banReason').value = '';
+            loadLogs(currentTarget.uid);
+        }
+    });
+}
+
+// ==========================================
+// 감사 로그 (T8)
+// ==========================================
+async function loadLogs(targetUid) {
+    const body = document.getElementById('logBody');
+    body.innerHTML = '<span class="muted">로딩 중...</span>';
+    try {
+        const snap = await fsDb.collection('admin_logs')
+            .where('targetUid', '==', targetUid)
+            .orderBy('createdAt', 'desc')
+            .limit(100)
+            .get();
+
+        if (snap.empty) {
+            body.innerHTML = '<span class="muted">기록 없음</span>';
+            return;
+        }
+
+        const rows = [];
+        snap.forEach(doc => {
+            const d = doc.data();
+            const ts = d.createdAt && d.createdAt.toDate ? d.createdAt.toDate().toLocaleString('ko-KR') : '-';
+            const deltaText = (d.delta !== undefined) ? `<span style="color:${d.delta > 0 ? '#28a745' : '#dc3545'};">${d.delta > 0 ? '+' : ''}${d.delta}</span>` : '-';
+            rows.push(`
+                <tr>
+                    <td style="white-space:nowrap;">${escapeHtml(ts)}</td>
+                    <td>${escapeHtml(d.action || '')}</td>
+                    <td>${deltaText}</td>
+                    <td>${escapeHtml(String(d.before))} → ${escapeHtml(String(d.after))}</td>
+                    <td>${escapeHtml(d.reason || '')}</td>
+                    <td style="font-size:0.78rem; color:#888;">${escapeHtml(d.adminEmail || d.adminUid || '')}</td>
+                </tr>
+            `);
+        });
+
+        body.innerHTML = `
+            <table class="log-table">
+                <thead>
+                    <tr><th>시각</th><th>액션</th><th>Δ</th><th>before → after</th><th>사유</th><th>admin</th></tr>
+                </thead>
+                <tbody>${rows.join('')}</tbody>
+            </table>
+        `;
+    } catch (e) {
+        const hint = '※ Firestore에 <code>(targetUid, createdAt desc)</code> 복합 인덱스 필요. 에러 메시지 복사 → 링크 클릭 → 인덱스 생성 → 몇 분 대기 후 재시도.';
+        body.innerHTML = renderErrorBox('로그 로드 실패', e.message, hint);
+    }
+}
+
+// ==========================================
+// 유틸
+// ==========================================
+function escapeHtml(str) {
+    return String(str ?? '').replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+}
+
+// 에러 박스 렌더 (3줄 말줄임 + 복사 버튼 + 펼치기 토글)
+function renderErrorBox(title, errorMessage, hintHtml = '') {
+    const msgId = 'err_msg_' + Math.random().toString(36).slice(2, 8);
+    const raw = String(errorMessage || '');
+    // 전역에 원문 저장해서 onclick에서 참조 (escape 이스케이프 문제 회피)
+    window.__errStore = window.__errStore || {};
+    window.__errStore[msgId] = raw;
+
+    return `
+        <div class="err-box">
+            <div class="err-box-head">
+                <span class="err-box-title">${escapeHtml(title)}</span>
+                <button class="err-box-copy" onclick="copyErrMsg('${msgId}', this)">복사</button>
+            </div>
+            <div class="err-box-msg" id="${msgId}">${escapeHtml(raw)}</div>
+            <button class="err-box-toggle" onclick="toggleErrMsg('${msgId}', this)">펼치기</button>
+            ${hintHtml ? `<div class="err-box-hint">${hintHtml}</div>` : ''}
+        </div>
+    `;
+}
+
+function copyErrMsg(msgId, btn) {
+    const text = (window.__errStore || {})[msgId] || '';
+    navigator.clipboard.writeText(text).then(() => {
+        const orig = btn.textContent;
+        btn.textContent = '복사됨!';
+        setTimeout(() => { btn.textContent = orig; }, 1200);
+    }).catch(() => alert('복사 실패'));
+}
+
+function toggleErrMsg(msgId, btn) {
+    const el = document.getElementById(msgId);
+    if (!el) return;
+    el.classList.toggle('expanded');
+    btn.textContent = el.classList.contains('expanded') ? '접기' : '펼치기';
+}
+</script>
+
+</body>
+</html>

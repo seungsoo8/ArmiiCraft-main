@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/png" sizes="16x16" href="./src/assets/favicon-16x16.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="./src/assets/favicon-32x32.png">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="아르미 공작소 인형 커스터마이즈. 나만의 캐릭터를 만들어보세요.">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="나만의 페이퍼돌 만들기 - 아르미 공작소">
+    <meta property="og:description" content="나만의 캐릭터를 자유롭게 커스터마이즈해보세요. 헤어, 의상, 악세서리를 조합해서 세상에 하나뿐인 페이퍼돌을 만들어요!">
+    <meta property="og:image" content="https://assets.armiicraft.com/armii/og-image.webp">
+    <meta property="og:url" content="https://www.armiicraft.com/doll_customize.html">
+    <meta property="og:site_name" content="Armii Craft">
+    <meta name="twitter:card" content="summary_large_image">
+    <title>나만의 페이퍼돌 만들기 - 아르미 공작소</title>
+    <link rel="canonical" href="https://www.armiicraft.com/doll_customize.html">
+    <link rel="stylesheet" href="./css/common.css">
+    <link rel="stylesheet" href="./css/customize.css">
+    <link rel="preconnect" href="https://assets.armiicraft.com">
+    <link rel="dns-prefetch" href="https://assets.armiicraft.com">
+    <link rel="preconnect" href="https://securetoken.googleapis.com" crossorigin>
+    <link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin>
+    <link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin>
+    <link rel="preconnect" href="https://securepubads.g.doubleclick.net" crossorigin>
+</head>
+
+<body>
+    <div class="container">
+        <div class="top-bar">
+            <button class="btn-back" id="btnBack">⬅ 뒤로가기</button>
+        </div>
+
+        <h1 class="page-title">🎀 나만의 페이퍼돌 만들기</h1>
+        <p class="page-desc" data-i18n="dollCustomizeDesc">부품을 골라 나만의 캐릭터를 완성해보세요!</p>
+
+        <!-- SEO/애드센스를 위한 정적 설명 섹션 -->
+        <section class="seo-static-content"
+            style="max-width: 1200px; margin: 20px auto; padding: 20px; background: #fff; border-radius: 15px; line-height: 1.6; color: #666; font-size: 0.95rem; border: 1px solid #eee;">
+            <p>'나만의 페이퍼돌 만들기'는 아르미 공작소(Armii Craft)에서 제공하는 창의적인 종이 인형 코디네이트 도구입니다.
+                다양한 머리 스타일, 눈 모양, 입 모양, 그리고 예쁜 의상과 액세서리를 조합하여 세상에 하나뿐인 나만의 종이 인형 캐릭터를 디자인할 수 있습니다.
+                완성된 캐릭터는 이미지로 저장하거나 커뮤니티에 공유하여 다른 친구들과 함께 즐길 수 있습니다. 아이들의 상상력을 자극하는 즐거운 종이 놀이 시간을 가져보세요!</p>
+        </section>
+
+        <div class="editor-layout">
+
+            <!-- 왼쪽: 미리보기 -->
+            <div class="preview-panel">
+                <div class="preview-label">✨ 미리보기</div>
+                <div class="preview-canvas" id="previewCanvas">
+                    <div class="base-canvas" id="baseCanvas">
+                        <!-- 뒷머리 -->
+                        <div data-layer-id="hairBLayer" class="avatar-layer" style="display:none;"></div>
+                        <!-- 몸체 -->
+                        <img data-layer-id="baseBodyLayer" class="avatar-layer">
+                        <!-- 피부톤 -->
+                        <div data-layer-id="skinToneOverlay" class="avatar-layer">
+                        </div>
+                        <!-- 얼굴 부품 -->
+                        <img data-layer-id="eyesLayer" class="avatar-layer" style="display:none;">
+                        <img data-layer-id="mouthLayer" class="avatar-layer" style="display:none;">
+                        <!-- 의상/신발 -->
+                        <img data-layer-id="suitLayer" class="avatar-layer" style="display:none;">
+                        <img data-layer-id="shoesLayer" class="avatar-layer" style="display:none;">
+                        <img data-layer-id="dressLayer" class="avatar-layer" style="display:none;">
+                        <!-- 액세서리 / 앞머리 / 모자 -->
+                        <img data-layer-id="accLayer" class="avatar-layer" style="display:none;">
+                        <div data-layer-id="hairFLayer" class="avatar-layer" style="display:none;"></div>
+                        <img data-layer-id="hatLayer" class="avatar-layer" style="display:none;">
+                    </div>
+                </div>
+                <div class="preview-zoom-guide"
+                    style="font-size: 0.8rem; color: #888; margin-top: 4px; text-align: center;">
+                    🖨️ 클릭하면 A4 인쇄 미리보기를 볼 수 있어요!
+                </div>
+                <div class="preview-actions">
+                    <button class="btn-reset" id="btnReset">🔄 초기화</button>
+                    <button class="btn-random" id="btnRandom">🎲 랜덤 조합!</button>
+                    <button class="btn-base btn-md btn-primary" id="btnSave">💾 이미지 저장</button>
+                    <button class="btn-base btn-md btn-secondary" id="btnUpload">📤 커뮤니티에 올리기</button>
+                </div>
+            </div>
+
+            <!-- 오른쪽: 부품 선택 -->
+            <div class="parts-panel">
+
+                <!-- 스타일 선택 -->
+                <div class="part-section open" id="sec-style">
+                    <div class="part-section-header" data-section="sec-style">
+                        ✨ 스타일 선택 <span class="arrow">▼</span>
+                    </div>
+                    <div class="part-items">
+                        <div class="part-item selected" data-id="LD_Body" data-category="body">
+                            <span style="font-size:1.6rem">👗</span>
+                            <span class="part-item-label">루미돌즈</span>
+                        </div>
+                        <div class="part-item" data-locked="true">
+                            <span style="font-size:1.6rem">🎀</span>
+                            <span class="part-item-label">모모라이크</span>
+                            <div class="lock-overlay"><span class="lock-emoji">🔒</span></div>
+                        </div>
+                        <div class="part-item" data-locked="true">
+                            <span style="font-size:1.6rem">💫</span>
+                            <span class="part-item-label">아르미</span>
+                            <div class="lock-overlay"><span class="lock-emoji">🔒</span></div>
+                        </div>
+                        <div class="part-item" data-locked="true">
+                            <span style="font-size:1.6rem">❓</span>
+                            <span class="part-item-label">???</span>
+                            <div class="lock-overlay"><span class="lock-emoji">🔒</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 앞머리 스타일/컬러 -->
+                <div class="part-section open" id="sec-hair-f">
+                    <div class="part-section-header" data-section="sec-hair-f">
+                        💇 앞머리 스타일 <span class="arrow">▼</span>
+                    </div>
+                    <div class="part-items">
+                        <div class="part-item" data-id="" data-category="hair-f">
+                            <span class="part-item-img" loading="lazy">🚫</span>
+                            <span class="part-item-label">없음</span>
+                        </div>
+                        <div class="part-item selected" data-id="LD_Hair_01" data-category="hair-f">
+                            <img src="https://assets.armiicraft.com/dollpaper/hair_f/LD_Hair_01_F.webp"
+                                class="part-item-img" loading="lazy">
+                            <span class="part-item-label">스타일 01</span>
+                        </div>
+                        <div class="part-item" data-id="LD_Hair_02" data-category="hair-f">
+                            <img src="https://assets.armiicraft.com/dollpaper/hair_f/LD_Hair_02_F.webp"
+                                class="part-item-img" loading="lazy">
+                            <span class="part-item-label">스타일 02</span>
+                        </div>
+                        <div class="part-item" data-id="LD_Hair_03" data-category="hair-f">
+                            <img src="https://assets.armiicraft.com/dollpaper/hair_f/LD_Hair_03_F.webp"
+                                class="part-item-img" loading="lazy">
+                            <span class="part-item-label">스타일 03</span>
+                        </div>
+                        <div class="part-item" data-id="LD_Hair_04" data-category="hair-f">
+                            <img src="https://assets.armiicraft.com/dollpaper/hair_f/LD_Hair_04_F.webp"
+                                class="part-item-img" loading="lazy">
+                            <span class="part-item-label">스타일 04</span>
+                        </div>
+                    </div>
+                    <!-- 앞머리 전용 컬러 -->
+                    <div class="color-palette" id="frontHairColorSection"
+                        style="margin-top: 15px; padding: 10px; background: #f9f9f9; border-radius: 8px;">
+                        <div class="color-dot selected" style="background:#2C2C2C;"
+                            data-type="hair_f"></div>
+                        <div class="color-dot" style="background:#8B4513;" data-type="hair_f"></div>
+                        <div class="color-dot" style="background:#F4D03F;" data-type="hair_f"></div>
+                        <div class="color-dot" style="background:#FF8080;" data-type="hair_f"></div>
+                        <div class="color-dot" style="background:#fff; border-color:#ddd;"
+                            data-type="hair_f"></div>
+                    </div>
+                </div>
+
+                <!-- 뒷머리 스타일/컬러 -->
+                <div class="part-section open" id="sec-hair-b">
+                    <div class="part-section-header" data-section="sec-hair-b">
+                        💇 뒷머리 스타일 <span class="arrow">▼</span>
+                    </div>
+                    <div class="part-items">
+                        <div class="part-item" data-id="" data-category="hair-b">
+                            <span class="part-item-img" loading="lazy">🚫</span>
+                            <span class="part-item-label">없음</span>
+                        </div>
+                        <div class="part-item selected" data-id="LD_Hair_01" data-category="hair-b">
+                            <img src="https://assets.armiicraft.com/dollpaper/hair_b/LD_Hair_01_B.webp?v=20260316"
+                                class="part-item-img" loading="lazy">
+                            <span class="part-item-label">스타일 01</span>
+                        </div>
+                        <div class="part-item" data-id="LD_Hair_02" data-category="hair-b">
+                            <img src="https://assets.armiicraft.com/dollpaper/hair_b/LD_Hair_02_B.webp"
+                                class="part-item-img" loading="lazy">
+                            <span class="part-item-label">스타일 02</span>
+                        </div>
+                        <div class="part-item" data-id="LD_Hair_03" data-category="hair-b">
+                            <img src="https://assets.armiicraft.com/dollpaper/hair_b/LD_Hair_03_B.webp"
+                                class="part-item-img" loading="lazy">
+                            <span class="part-item-label">스타일 03</span>
+                        </div>
+                        <div class="part-item" data-id="LD_Hair_04" data-category="hair-b">
+                            <img src="https://assets.armiicraft.com/dollpaper/hair_b/LD_Hair_04_B.webp"
+                                class="part-item-img" loading="lazy">
+                            <span class="part-item-label">스타일 04</span>
+                        </div>
+                    </div>
+                    <!-- 뒷머리 전용 컬러 -->
+                    <div class="color-palette" id="backHairColorSection"
+                        style="margin-top: 15px; padding: 10px; background: #f9f9f9; border-radius: 8px;">
+                        <div class="color-dot selected" style="background:#2C2C2C;"
+                            data-type="hair_b"></div>
+                        <div class="color-dot" style="background:#8B4513;" data-type="hair_b"></div>
+                        <div class="color-dot" style="background:#F4D03F;" data-type="hair_b"></div>
+                        <div class="color-dot" style="background:#FF8080;" data-type="hair_b"></div>
+                        <div class="color-dot" style="background:#fff; border-color:#ddd;"
+                            data-type="hair_b"></div>
+                    </div>
+                </div>
+
+                <!-- 의상 -->
+                <div class="part-section open" id="sec-outfit">
+                    <div class="part-section-header" data-section="sec-outfit">
+                        👗 의상 (Dress) <span class="arrow">▼</span>
+                    </div>
+                    <div class="part-items">
+                        <div class="part-item" data-id="" data-category="outfit">
+                            <span class="part-item-img" loading="lazy">🚫</span>
+                            <span class="part-item-label">없음</span>
+                        </div>
+                        <div class="part-item selected" data-id="LD_Dress_01" data-category="outfit">
+                            <img src="https://assets.armiicraft.com/dollpaper/dress/LD_Dress_01.webp"
+                                class="part-item-img" loading="lazy">
+                            <span class="part-item-label">Dress 01</span>
+                        </div>
+                        <div class="part-item" data-id="LD_Dress_02" data-category="outfit">
+                            <img src="https://assets.armiicraft.com/dollpaper/dress/LD_Dress_02.webp"
+                                class="part-item-img" loading="lazy">
+                            <span class="part-item-label">Dress 02</span>
+                        </div>
+                        <div class="part-item" data-id="LD_Dress_03" data-category="outfit">
+                            <img src="https://assets.armiicraft.com/dollpaper/dress/LD_Dress_03.webp"
+                                class="part-item-img" loading="lazy">
+                            <span class="part-item-label">Dress 03</span>
+                        </div>
+                        <div class="part-item" data-id="LD_Dress_04" data-category="outfit">
+                            <img src="https://assets.armiicraft.com/dollpaper/dress/LD_Dress_04.webp"
+                                class="part-item-img" loading="lazy">
+                            <span class="part-item-label">Dress 04</span>
+                        </div>
+                        <div class="part-item" data-id="LD_Dress_05" data-category="outfit">
+                            <img src="https://assets.armiicraft.com/dollpaper/dress/LD_Dress_05.webp"
+                                class="part-item-img" loading="lazy">
+                            <span class="part-item-label">Dress 05</span>
+                        </div>
+                        <div class="part-item" data-id="LD_Dress_06" data-category="outfit">
+                            <img src="https://assets.armiicraft.com/dollpaper/dress/LD_Dress_06.webp"
+                                class="part-item-img" loading="lazy">
+                            <span class="part-item-label">Dress 06</span>
+                        </div>
+                        <div class="part-item" data-id="LD_Dress_07" data-category="outfit">
+                            <img src="https://assets.armiicraft.com/dollpaper/dress/LD_Dress_07.webp"
+                                class="part-item-img" loading="lazy">
+                            <span class="part-item-label">Dress 07</span>
+                        </div>
+                        <div class="part-item" data-id="LD_Dress_08" data-category="outfit">
+                            <img src="https://assets.armiicraft.com/dollpaper/dress/LD_Dress_08.webp"
+                                class="part-item-img" loading="lazy">
+                            <span class="part-item-label">Dress 08</span>
+                        </div>
+                        <div class="part-item" data-id="LD_Dress_09" data-category="outfit">
+                            <img src="https://assets.armiicraft.com/dollpaper/dress/LD_Dress_09.webp"
+                                class="part-item-img" loading="lazy">
+                            <span class="part-item-label">Dress 09</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 모자 (Hat) -->
+                <div class="part-section" id="sec-hat">
+                    <div class="part-section-header" data-section="sec-hat">
+                        👒 모자 <span class="arrow">▼</span>
+                    </div>
+                    <div class="part-items">
+                        <div class="part-item" data-id="" data-category="hat">
+                            <span class="part-item-img" loading="lazy">🚫</span>
+                            <span class="part-item-label">없음</span>
+                        </div>
+                        <div class="part-item" data-id="LD_Hat_01" data-category="hat">
+                            <img src="https://assets.armiicraft.com/dollpaper/hat/LD_Hat_01.webp" class="part-item-img" loading="lazy">
+                        </div>
+                        <div class="part-item" data-id="LD_Hat_02" data-category="hat">
+                            <img src="https://assets.armiicraft.com/dollpaper/hat/LD_Hat_02.webp" class="part-item-img" loading="lazy">
+                        </div>
+                        <div class="part-item" data-id="LD_Hat_03" data-category="hat">
+                            <img src="https://assets.armiicraft.com/dollpaper/hat/LD_Hat_03.webp" class="part-item-img" loading="lazy">
+                        </div>
+                        <div class="part-item" data-id="LD_Hat_04" data-category="hat">
+                            <img src="https://assets.armiicraft.com/dollpaper/hat/LD_Hat_04.webp" class="part-item-img" loading="lazy">
+                        </div>
+                        <div class="part-item" data-id="LD_Hat_05" data-category="hat">
+                            <img src="https://assets.armiicraft.com/dollpaper/hat/LD_Hat_05.webp" class="part-item-img" loading="lazy">
+                        </div>
+                        <div class="part-item" data-id="LD_Hat_06" data-category="hat">
+                            <img src="https://assets.armiicraft.com/dollpaper/hat/LD_Hat_06.webp" class="part-item-img" loading="lazy">
+                        </div>
+                        <div class="part-item" data-id="LD_Hat_07" data-category="hat">
+                            <img src="https://assets.armiicraft.com/dollpaper/hat/LD_Hat_07.webp" class="part-item-img" loading="lazy">
+                        </div>
+                        <div class="part-item" data-id="LD_Hat_08" data-category="hat">
+                            <img src="https://assets.armiicraft.com/dollpaper/hat/LD_Hat_08.webp" class="part-item-img" loading="lazy">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 액세서리 -->
+                <div class="part-section" id="sec-acc">
+                    <div class="part-section-header" data-section="sec-acc">
+                        ✨ 액세서리 <span class="arrow">▼</span>
+                    </div>
+                    <div class="part-items">
+                        <div class="part-item" data-id="" data-category="acc">
+                            <span class="part-item-img" loading="lazy">🚫</span>
+                            <span class="part-item-label">없음</span>
+                        </div>
+                        <div class="part-item" data-id="LD_Acc_01" data-category="acc">
+                            <img src="https://assets.armiicraft.com/dollpaper/acc/LD_Acc_01.webp" class="part-item-img" loading="lazy">
+                        </div>
+                        <div class="part-item" data-id="LD_Acc_02" data-category="acc">
+                            <img src="https://assets.armiicraft.com/dollpaper/acc/LD_Acc_02.webp" class="part-item-img" loading="lazy">
+                        </div>
+                        <div class="part-item" data-id="LD_Acc_03" data-category="acc">
+                            <img src="https://assets.armiicraft.com/dollpaper/acc/LD_Acc_03.webp" class="part-item-img" loading="lazy">
+                        </div>
+                        <div class="part-item" data-id="LD_Acc_04" data-category="acc">
+                            <img src="https://assets.armiicraft.com/dollpaper/acc/LD_Acc_04.webp" class="part-item-img" loading="lazy">
+                        </div>
+                        <div class="part-item" data-id="LD_Acc_05" data-category="acc">
+                            <img src="https://assets.armiicraft.com/dollpaper/acc/LD_Acc_05.webp" class="part-item-img" loading="lazy">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 얼굴 (눈/입) -->
+                <div class="part-section" id="sec-eyes">
+                    <div class="part-section-header" data-section="sec-eyes">
+                        👀 눈 모양 <span class="arrow">▼</span>
+                    </div>
+                    <div class="part-items">
+                        <div class="part-item" data-id="" data-category="eyes">
+                            <span class="part-item-img" loading="lazy">🚫</span>
+                            <span class="part-item-label">없음</span>
+                        </div>
+                        <div class="part-item selected" data-id="LD_Eyes_01" data-category="eyes">
+                            <img src="https://assets.armiicraft.com/dollpaper/eye/LD_Eyes_01.webp"
+                                class="part-item-img" loading="lazy">
+                        </div>
+                        <div class="part-item" data-id="LD_Eyes_02" data-category="eyes">
+                            <img src="https://assets.armiicraft.com/dollpaper/eye/LD_Eyes_02.webp"
+                                class="part-item-img" loading="lazy">
+                        </div>
+                        <div class="part-item" data-id="LD_Eyes_03" data-category="eyes">
+                            <img src="https://assets.armiicraft.com/dollpaper/eye/LD_Eyes_03.webp"
+                                class="part-item-img" loading="lazy">
+                        </div>
+                        <div class="part-item" data-id="LD_Eyes_04" data-category="eyes">
+                            <img src="https://assets.armiicraft.com/dollpaper/eye/LD_Eyes_04.webp"
+                                class="part-item-img" loading="lazy">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="part-section" id="sec-mouth">
+                    <div class="part-section-header" data-section="sec-mouth">
+                        👄 입 모양 <span class="arrow">▼</span>
+                    </div>
+                    <div class="part-items">
+                        <div class="part-item" data-id="" data-category="mouth">
+                            <span class="part-item-img" loading="lazy">🚫</span>
+                            <span class="part-item-label">없음</span>
+                        </div>
+                        <div class="part-item selected" data-id="LD_Mouth_01" data-category="mouth">
+                            <img src="https://assets.armiicraft.com/dollpaper/mouth/LD_Mouth_01.webp"
+                                class="part-item-img" loading="lazy">
+                        </div>
+                        <div class="part-item" data-id="LD_Mouth_02" data-category="mouth">
+                            <img src="https://assets.armiicraft.com/dollpaper/mouth/LD_Mouth_02.webp"
+                                class="part-item-img" loading="lazy">
+                        </div>
+                        <div class="part-item" data-id="LD_Mouth_03" data-category="mouth">
+                            <img src="https://assets.armiicraft.com/dollpaper/mouth/LD_Mouth_03.webp"
+                                class="part-item-img" loading="lazy">
+                        </div>
+                        <div class="part-item" data-id="LD_Mouth_04" data-category="mouth">
+                            <img src="https://assets.armiicraft.com/dollpaper/mouth/LD_Mouth_04.webp"
+                                class="part-item-img" loading="lazy">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 신발 -->
+                <div class="part-section" id="sec-shoes">
+                    <div class="part-section-header" data-section="sec-shoes">
+                        👟 신발 <span class="arrow">▼</span>
+                    </div>
+                    <div class="part-items">
+                        <div class="part-item" data-id="" data-category="shoes">
+                            <span class="part-item-img" loading="lazy">🚫</span>
+                            <span class="part-item-label">없음</span>
+                        </div>
+                        <div class="part-item selected" data-id="LD_Shoes_01" data-category="shoes">
+                            <img src="https://assets.armiicraft.com/dollpaper/shoes/LD_Shoes_01.webp"
+                                class="part-item-img" loading="lazy">
+                        </div>
+                        <div class="part-item" data-id="LD_Shoes_02" data-category="shoes">
+                            <img src="https://assets.armiicraft.com/dollpaper/shoes/LD_Shoes_02.webp"
+                                class="part-item-img" loading="lazy">
+                        </div>
+                        <div class="part-item" data-id="LD_Shoes_03" data-category="shoes">
+                            <img src="https://assets.armiicraft.com/dollpaper/shoes/LD_Shoes_03.webp"
+                                class="part-item-img" loading="lazy">
+                        </div>
+                        <div class="part-item" data-id="LD_Shoes_04" data-category="shoes">
+                            <img src="https://assets.armiicraft.com/dollpaper/shoes/LD_Shoes_04.webp"
+                                class="part-item-img" loading="lazy">
+                        </div>
+                        <div class="part-item" data-id="LD_Shoes_05" data-category="shoes">
+                            <img src="https://assets.armiicraft.com/dollpaper/shoes/LD_Shoes_05.webp"
+                                class="part-item-img" loading="lazy">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 피부 톤 -->
+                <div class="color-section" id="skinColorSection">
+                    <div class="color-section-title">🎨 피부 톤</div>
+                    <div class="color-palette">
+                        <div class="color-dot selected" style="background:#FDDBB4;" data-color="#FDDBB4"
+                            data-type="skin" title="밝은 피부"></div>
+                        <div class="color-dot" style="background:#F5CBA7;" data-color="#F5CBA7"
+                            data-type="skin" title="보통 피부"></div>
+                        <div class="color-dot" style="background:#E59866;" data-color="#E59866"
+                            data-type="skin" title="건강한 피부"></div>
+                        <div class="color-dot" style="background:#CA6F1E;" data-color="#CA6F1E"
+                            data-type="skin" title="깊은 피부"></div>
+                        <div class="color-dot" style="background:#8B4513;" data-color="#8B4513"
+                            data-type="skin" title="갈색 피부"></div>
+                        <div class="color-dot" style="background:#FDE0DC;" data-color="#FDE0DC"
+                            data-type="skin" title="핑크빛 피부"></div>
+                        <div class="color-dot" style="background: transparent; border: 2px dashed #ccc;"
+                            data-color="transparent" data-type="skin" title="없음">
+                        </div>
+                    </div>
+                </div>
+
+
+
+            </div>
+        </div>
+    </div>
+
+    <!-- 업로드 모달 -->
+    <div class="modal-overlay" id="uploadModal">
+        <div class="modal-box">
+            <div class="modal-icon">📤</div>
+            <div class="modal-title">커뮤니티에 올리기</div>
+            <div class="modal-desc">내가 만든 캐릭터를<br>투표 커뮤니티에 올려보세요!</div>
+            <textarea class="modal-textarea" placeholder="내 캐릭터 소개 한마디 (선택)"></textarea>
+            <button class="btn-base btn-md btn-primary" style="margin-bottom:10px;"
+                id="btnModalUpload">올리기 🚀</button>
+            <button class="btn-base btn-md btn-secondary" id="btnModalCancel">취소</button>
+        </div>
+    </div>
+
+    <!-- 미리보기 팝업 모달 -->
+    <div class="preview-modal-overlay" id="previewModal">
+        <div class="preview-modal-box">
+            <div class="preview-modal-header">
+                <div class="preview-modal-title">🖨️ A4 인쇄 미리보기</div>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <button class="btn-primary" style="padding: 5px 15px; font-size: 0.9rem;"
+                        id="btnPrint">🖨️ 인쇄하기</button>
+                    <button class="btn-close-modal" id="btnClosePreview">✕</button>
+                </div>
+            </div>
+            <div class="preview-modal-content" id="modalContent">
+                <div class="base-canvas" id="modalBaseCanvas">
+                    <!-- 뒷머리 -->
+                    <div data-layer-id="hairBLayer" class="avatar-layer" style="display:none;"></div>
+                    <!-- 몸체 -->
+                    <img data-layer-id="baseBodyLayer" class="avatar-layer">
+                    <!-- 피부톤 -->
+                    <div data-layer-id="skinToneOverlay" class="avatar-layer">
+                    </div>
+                    <!-- 얼굴 부품 -->
+                    <img data-layer-id="eyesLayer" class="avatar-layer" style="display:none;">
+                    <img data-layer-id="mouthLayer" class="avatar-layer" style="display:none;">
+                    <!-- 의상/신발 -->
+                    <img data-layer-id="suitLayer" class="avatar-layer" style="display:none;">
+                    <img data-layer-id="shoesLayer" class="avatar-layer" style="display:none;">
+                    <img data-layer-id="dressLayer" class="avatar-layer" style="display:none;">
+                    <!-- 액세서리 / 앞머리 / 모자 -->
+                    <img data-layer-id="accLayer" class="avatar-layer" style="display:none;">
+                    <div data-layer-id="hairFLayer" class="avatar-layer" style="display:none;"></div>
+                    <img data-layer-id="hatLayer" class="avatar-layer" style="display:none;">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast"></div>
+
+    <script type="module">
+        import { dollParts, BASE_URL, categoryPaths, VERSION } from './contents/dollData.js';
+
+        // 윈도우 전역 객체에 데이터 등록 (다른 모듈에서 참조 가능하도록)
+        window.dollParts = dollParts;
+        window.BASE_URL = BASE_URL;
+        window.categoryPaths = categoryPaths;
+        window.VERSION = VERSION;
+
+        // --- Event Delegation & Individual Listeners ---
+        // (replaces inline onclick attributes)
+
+        // 1. Part items: delegate from .parts-panel
+        document.querySelector('.parts-panel').addEventListener('click', (e) => {
+            // part-item with data-category (selectPart)
+            const partItem = e.target.closest('.part-item[data-category]');
+            if (partItem) {
+                selectPart(partItem, partItem.dataset.category);
+                return;
+            }
+            // part-item with data-locked (showToast)
+            const lockedItem = e.target.closest('.part-item[data-locked]');
+            if (lockedItem) {
+                showToast('준비중입니다! 😊');
+                return;
+            }
+            // color-dot with data-type (selectColor)
+            const colorDot = e.target.closest('.color-dot[data-type]');
+            if (colorDot) {
+                selectColor(colorDot, colorDot.dataset.type);
+                return;
+            }
+            // part-section-header with data-section (toggleSection)
+            const header = e.target.closest('.part-section-header[data-section]');
+            if (header) {
+                toggleSection(header.dataset.section);
+                return;
+            }
+        });
+
+        // 2. Skin color palette: delegate from #skinColorSection
+        document.getElementById('skinColorSection').addEventListener('click', (e) => {
+            const colorDot = e.target.closest('.color-dot[data-type]');
+            if (colorDot) {
+                selectColor(colorDot, colorDot.dataset.type);
+            }
+        });
+
+        // 3. Unique buttons
+        document.getElementById('btnBack').addEventListener('click', () => history.back());
+        document.getElementById('previewCanvas').addEventListener('click', () => openPreviewModal());
+        document.getElementById('btnReset').addEventListener('click', () => resetAll());
+        document.getElementById('btnRandom').addEventListener('click', () => randomize());
+        document.getElementById('btnSave').addEventListener('click', () => showToast('🚧 저장 기능 준비 중이에요! 곧 만나요 😊'));
+        document.getElementById('btnUpload').addEventListener('click', () => showUploadModal());
+
+        // 4. Upload modal buttons
+        document.getElementById('btnModalUpload').addEventListener('click', () => {
+            showToast('🚧 준비 중이에요! 곧 만나요 😊');
+            closeUploadModal();
+        });
+        document.getElementById('btnModalCancel').addEventListener('click', () => closeUploadModal());
+
+        // 5. Preview modal: click overlay to close, stop propagation on box
+        document.getElementById('previewModal').addEventListener('click', (e) => closePreviewModal(e));
+        document.querySelector('.preview-modal-box').addEventListener('click', (e) => e.stopPropagation());
+        document.getElementById('btnPrint').addEventListener('click', () => printPreview());
+        document.getElementById('btnClosePreview').addEventListener('click', () => closePreviewModal());
+
+        function printPreview() {
+            window.print();
+        }
+        function toggleSection(id) {
+            document.getElementById(id).classList.toggle('open');
+        }
+
+        function selectPart(el, category) {
+            if (el.classList.contains('selected')) return;
+            el.closest('.part-section').querySelectorAll('.part-item').forEach(i => i.classList.remove('selected'));
+            el.classList.add('selected');
+            updatePreview();
+        }
+
+        function selectColor(el, type) {
+            if (el.classList.contains('selected')) return;
+            el.closest('.color-palette').querySelectorAll('.color-dot').forEach(d => d.classList.remove('selected'));
+            el.classList.add('selected');
+            updatePreview();
+        }
+
+        function updatePreview() {
+            const modalOpen = document.getElementById('previewModal').classList.contains('show');
+            const canvasIds = modalOpen ? ['baseCanvas', 'modalBaseCanvas'] : ['baseCanvas'];
+            canvasIds.forEach(canvasId => {
+                const container = document.getElementById(canvasId);
+                if (!container) return;
+
+                // 1. 바디 및 오버레이 (기본)
+                const bodyData = dollParts.body;
+
+                // 해당 컨테이너 내의 레이어들을 찾거나 생성
+                updateLayer(container, 'baseBodyLayer', bodyData);
+                updateLayer(container, 'skinToneOverlay', bodyData, true);
+
+                // 🌟 수트 레이어 추가: 바디 위에 LD_Body_Suit를 정확한 좌표로 올림
+                if (bodyData.suit) {
+                    updateLayer(container, 'suitLayer', bodyData.suit);
+                }
+
+                // 2. 카테고리별 파츠 렌더링 매핑
+                const categoryMap = {
+                    'hair-f': { dataKeys: ['hair_f'], layerSuffixes: ['FLayer'] },
+                    'hair-b': { dataKeys: ['hair_b'], layerSuffixes: ['BLayer'] },
+                    'outfit': { dataKeys: ['dress'], layerSuffixes: ['Layer'] },
+                    'acc': { dataKeys: ['acc'], layerSuffixes: ['Layer'] },
+                    'eyes': { dataKeys: ['eyes'], layerSuffixes: ['Layer'] },
+                    'mouth': { dataKeys: ['mouth'], layerSuffixes: ['Layer'] },
+                    'shoes': { dataKeys: ['shoes'], layerSuffixes: ['Layer'] },
+                    'hat': { dataKeys: ['hat'], layerSuffixes: ['Layer'] }
+                };
+
+                // UI에서 선택된 것들 확인 및 레이어 업데이트
+                document.querySelectorAll('.part-section').forEach(section => {
+                    const category = section.id.replace('sec-', '');
+                    const selectedItem = section.querySelector('.part-item.selected');
+                    const config = categoryMap[category];
+                    if (!config) return;
+
+                    let partId = selectedItem ? selectedItem.dataset.id : null;
+                    config.layerSuffixes.forEach((suffix, idx) => {
+                        const dataKey = config.dataKeys[idx];
+                        let layerType;
+                        if (category === 'hair-f') layerType = 'hairFLayer';
+                        else if (category === 'hair-b') layerType = 'hairBLayer';
+                        else layerType = category + 'Layer';
+
+                        // 헤어의 경우 접미사(_F, _B)를 붙여서 실제 데이터와 에셋명을 찾음
+                        let assetId = partId;
+                        if (category.startsWith('hair') && partId) {
+                            assetId = partId + (category === 'hair-f' ? '_F' : '_B');
+                        }
+
+                        let partData = assetId ? dollParts[dataKey][assetId] : null;
+
+                        // categoryKey(dataKey)를 넘겨서 폴더 경로를 찾게 함
+                        updateLayer(container, layerType, partData, false, assetId, dataKey);
+                    });
+                });
+            });
+        }
+
+        function updateLayer(container, layerId, data, isOverlay = false, partId = null, categoryKey = null) {
+            let el = container.querySelector(`[data-layer-id="${layerId}"]`);
+            const isColorableHair = layerId === 'hairFLayer' || layerId === 'hairBLayer';
+
+            if (!el) {
+                el = document.createElement((isOverlay || isColorableHair) ? 'div' : 'img');
+                el.dataset.layerId = layerId;
+                el.className = 'avatar-layer';
+                container.appendChild(el);
+            }
+
+            // [None/Null 처리] 
+            if (partId === "" || !data) {
+                if (el.style.display !== 'none') el.style.display = 'none';
+                el.setAttribute('data-last-src', "");
+                return;
+            }
+
+            // 이미지 소스 결정
+            let resolvedSrc = "";
+            if (data && data.src) {
+                resolvedSrc = data.src;
+            } else {
+                const baseName = data.name || partId;
+                if (baseName) {
+                    const base = typeof BASE_URL !== 'undefined' ? BASE_URL : "https://assets.armiicraft.com/dollpaper/";
+                    const paths = typeof categoryPaths !== 'undefined' ? categoryPaths : {};
+                    const subFolder = (categoryKey && paths[categoryKey]) ? paths[categoryKey] : "";
+                    resolvedSrc = base + subFolder + baseName + ".webp?v=" + (typeof VERSION !== 'undefined' ? VERSION : "1");
+                }
+            }
+
+            // [깜빡임 및 중복 요청 방지] URL이 같으면 업데이트 건너뜀 (컬러/좌표 제외)
+            const isChangingSrc = el.getAttribute('data-last-src') !== resolvedSrc;
+
+            if (el.tagName === 'IMG') {
+                if (isChangingSrc) {
+                    el.src = resolvedSrc;
+                    el.setAttribute('data-last-src', resolvedSrc);
+                }
+                el.style.left = `${data.x || 0}px`;
+                el.style.top = `${data.y || 0}px`;
+                el.style.width = `${data.width || 0}px`;
+                el.style.height = `${data.height || 0}px`;
+                if (data.zIndex) el.style.zIndex = data.zIndex;
+                if (el.style.display !== 'block') el.style.display = 'block';
+            } else {
+                // Div 레이어 (헤어/피부톤)
+                let color = '';
+                if (isOverlay) {
+                    const skinSection = document.getElementById('skinColorSection');
+                    const selectedSkin = skinSection ? skinSection.querySelector('.color-dot.selected') : null;
+                    // dataset.color를 우선적으로 체크
+                    color = selectedSkin ? (selectedSkin.dataset.color || selectedSkin.style.backgroundColor || "#FDDBB4") : '#FDDBB4';
+                } else {
+                    const sectionId = layerId === 'hairFLayer' ? 'frontHairColorSection' : 'backHairColorSection';
+                    const hairSection = document.getElementById(sectionId);
+                    const selectedHair = hairSection ? hairSection.querySelector('.color-dot.selected') : null;
+                    color = selectedHair ? (selectedHair.dataset.color || selectedHair.style.backgroundColor || "#2C2C2C") : '#2C2C2C';
+                }
+
+                if (!color || color === 'transparent' || !resolvedSrc) {
+                    if (el.style.display !== 'none') el.style.display = 'none';
+                    el.dataset.lastSrc = "";
+                } else {
+                    if (isChangingSrc) {
+                        const maskUrl = `url('${resolvedSrc}')`;
+                        el.style.backgroundImage = maskUrl;
+                        el.style.webkitMaskImage = maskUrl;
+                        el.style.maskImage = maskUrl;
+
+                        el.style.backgroundSize = '100% 100%';
+                        el.style.backgroundPosition = 'center';
+                        el.style.backgroundRepeat = 'no-repeat';
+                        el.style.webkitMaskSize = '100% 100%';
+                        el.style.webkitMaskPosition = 'center';
+                        el.style.webkitMaskRepeat = 'no-repeat';
+                        el.style.maskSize = '100% 100%';
+                        el.style.maskPosition = 'center';
+                        el.style.maskRepeat = 'no-repeat';
+
+                        el.setAttribute('data-last-src', resolvedSrc);
+                    }
+
+                    // 항상 고정 좌표 및 크기 적용
+                    el.style.position = 'absolute';
+                    el.style.left = `${data.x || 0}px`;
+                    el.style.top = `${data.y || 0}px`;
+                    el.style.width = `${data.width || 0}px`;
+                    el.style.height = `${data.height || 0}px`;
+                    el.style.zIndex = data.zIndex || (isOverlay ? 2 : 1);
+                    el.style.backgroundColor = color;
+                    el.style.backgroundBlendMode = 'multiply';
+                    el.style.mixBlendMode = isOverlay ? 'multiply' : 'normal';
+
+                    if (el.style.display !== 'block') el.style.display = 'block';
+                }
+            }
+        }
+
+        function resetAll() {
+            // 1. 모든 파츠 섹션에서 '없음' (첫 번째 항목) 선택
+            // 단, 바디(첫 섹션)는 '기본형' 유지
+            document.querySelectorAll('.part-section').forEach(section => {
+                const firstItem = section.querySelector('.part-item');
+                if (firstItem) {
+                    section.querySelectorAll('.part-item').forEach(i => i.classList.remove('selected'));
+                    firstItem.classList.add('selected');
+                }
+            });
+
+            // 2. 피부톤 '없음' (투명) 선택
+            const skinSection = document.getElementById('skinColorSection');
+            if (skinSection) {
+                skinSection.querySelectorAll('.color-dot').forEach(d => d.classList.remove('selected'));
+                const transparentDot = Array.from(skinSection.querySelectorAll('.color-dot')).find(d => d.title === '없음');
+                if (transparentDot) transparentDot.classList.add('selected');
+            }
+
+            updatePreview();
+            showToast('🔄 모든 설정을 초기화했습니다.');
+        }
+
+        function openPreviewModal() {
+            document.getElementById('previewModal').classList.add('show');
+            // innerHTML 복사 대신, 모달이 열린 시점에서 한번 강제 업데이트
+            updatePreview();
+            handleResize();
+        }
+
+        function closePreviewModal() {
+            document.getElementById('previewModal').classList.remove('show');
+        }
+
+        function handleResize() {
+            const previewCanvas = document.getElementById('previewCanvas');
+            const baseCanvas = document.getElementById('baseCanvas');
+            if (previewCanvas && baseCanvas) {
+                const containerWidth = previewCanvas.clientWidth;
+                const targetWidth = 1280;
+                const scale = (containerWidth / targetWidth) * 1.15;
+                baseCanvas.style.transform = `scale(${scale})`;
+                baseCanvas.style.left = `${(containerWidth - (targetWidth * scale)) / 2}px`;
+                // 상하 중앙 정렬: (800 - 1811*scale) / 2 가 기본이나, 캐릭터가 하단에 치우쳐 있으면 음수 가능
+                // 인형 캐릭터가 대략 y: 317 위치에 있으므로 약간 보정하여 중앙에 오게 함
+                const contentHeight = 1811 * scale;
+                const containerHeight = 800;
+                baseCanvas.style.top = `${(containerHeight - contentHeight) / 2}px`;
+                previewCanvas.style.height = `${containerHeight}px`;
+            }
+
+            const modalContent = document.getElementById('modalContent');
+            const modalBaseCanvas = document.getElementById('modalBaseCanvas');
+            const modalOverlay = document.getElementById('previewModal');
+            if (modalContent && modalBaseCanvas && modalOverlay.classList.contains('show')) {
+                const mWidth = modalContent.clientWidth;
+                const mHeight = modalContent.clientHeight;
+                const targetWidth = 1280;
+                const targetHeight = 1811;
+                const scaleW = (mWidth * 0.9) / targetWidth;
+                const scaleH = (mHeight * 0.9) / targetHeight;
+                const scale = Math.min(scaleW, scaleH);
+
+                modalBaseCanvas.style.transform = `scale(${scale})`;
+                modalBaseCanvas.style.left = `${(mWidth - (targetWidth * scale)) / 2}px`;
+                modalBaseCanvas.style.top = `${(mHeight - (targetHeight * scale)) / 2}px`;
+            }
+        }
+
+        window.onload = () => {
+            handleResize();
+            updatePreview();
+            // 초기 로드 시 레이아웃 계산 지연 대응
+            setTimeout(handleResize, 100);
+        };
+        window.onresize = handleResize;
+
+        function randomize() {
+            document.querySelectorAll('.part-section').forEach(sec => {
+                const items = sec.querySelectorAll('.part-items .part-item:not(:has(.lock-overlay))');
+                if (items.length === 0) return;
+                items.forEach(i => i.classList.remove('selected'));
+                items[Math.floor(Math.random() * items.length)].classList.add('selected');
+
+                // 컬러도 랜덤 (팔레트가 있는 경우)
+                const colors = sec.querySelectorAll('.color-palette .color-dot');
+                if (colors.length > 0) {
+                    colors.forEach(c => c.classList.remove('selected'));
+                    colors[Math.floor(Math.random() * colors.length)].classList.add('selected');
+                }
+            });
+            updatePreview();
+            showToast('🎲 랜덤 조합 완성!');
+        }
+
+        function showUploadModal() { document.getElementById('uploadModal').classList.add('show'); }
+        function closeUploadModal() { document.getElementById('uploadModal').classList.remove('show'); }
+
+        let toastTimer;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.style.display = 'block';
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => { toast.style.display = 'none'; }, 2500);
+        }
+    </script>
+</body>
+
+</html>

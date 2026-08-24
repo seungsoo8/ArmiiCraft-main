@@ -1,0 +1,1864 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://hangeul.pstatic.net/hangeul_static/css/nanum-square-round.css" rel="stylesheet">
+    <title> 공작소 데이터 생성기 (price & WebM Ver)</title>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore-compat.js"></script>
+    <style>
+        body {
+            font-family: 'NanumSquareRoundB', sans-serif;
+            background: #f4f4f4;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #FF8080;
+            margin-bottom: 30px;
+        }
+
+        .top-btn-area {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 20px;
+        }
+
+        .btn-reset-all {
+            background: #FFB7B2;
+            color: #fff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-family: 'NanumSquareRoundB';
+            font-size: 1rem;
+            box-shadow: 0 3px 0 rgba(0, 0, 0, 0.1);
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn-reset-all:hover {
+            background: #FF8080;
+            transform: translateY(-2px);
+        }
+
+        .section {
+            border: 2px dashed #ddd;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            position: relative;
+        }
+
+        .section h3 {
+            margin-top: 0;
+            color: #555;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+            color: #777;
+        }
+
+        .row-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+        }
+
+        .row-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        input,
+        textarea,
+        select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            box-sizing: border-box;
+            font-family: sans-serif;
+        }
+
+        textarea {
+            height: 80px;
+            resize: vertical;
+        }
+
+        .lang-ko {
+            background: #fff;
+            border-color: #FFB7B2;
+        }
+
+        .lang-en {
+            background: #fff;
+            border-color: #C7CEEA;
+        }
+
+        .lang-ja {
+            background: #fff;
+            border-color: #B5EAD7;
+        }
+
+        .tag-btn-area {
+            margin-bottom: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .tag-btn {
+            background: #fff;
+            border: 1px solid #ddd;
+            padding: 6px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-family: 'NanumSquareRoundB';
+            color: #555;
+        }
+
+        .tag-btn:hover {
+            background: #FFB7B2;
+            color: #fff;
+            border-color: #FFB7B2;
+        }
+
+        .btn-reset-tag {
+            background: #eee;
+            color: #888;
+            border: none;
+        }
+
+        .btn-add {
+            background: #B5EAD7;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-family: 'NanumSquareRoundB';
+        }
+
+        .btn-remove {
+            background: #FFB7B2;
+            color: #fff;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-left: 10px;
+            font-size: 0.8rem;
+        }
+
+        .btn-generate {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background: #FF8080;
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            font-family: 'NanumSquareRoundB';
+            margin-top: 30px;
+            box-shadow: 0 5px 0 #E06060;
+            transition: transform 0.1s;
+        }
+
+        .btn-generate:active {
+            transform: translateY(5px);
+            box-shadow: none;
+        }
+
+        .result-area {
+            margin-top: 30px;
+            background: #282c34;
+            color: #abb2bf;
+            padding: 20px;
+            border-radius: 10px;
+            position: relative;
+        }
+
+        #resultCode {
+            width: 100%;
+            height: 400px;
+            background: transparent;
+            border: none;
+            color: #abb2bf;
+            font-family: monospace;
+            font-size: 0.9rem;
+            resize: vertical;
+            outline: none;
+            line-height: 1.5;
+        }
+
+        .btn-copy {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #fff;
+            color: #333;
+            border: none;
+            padding: 5px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .main-code {
+            border: 3px solid #FF8080;
+            background: #FFF0F0;
+            font-weight: bold;
+            color: #D32F2F;
+            font-size: 1.2rem;
+            text-align: center;
+        }
+
+        .file-controls {
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 15px;
+            background: #eee;
+            padding: 10px 15px;
+            border-radius: 5px;
+            align-items: center;
+            min-height: 42px;
+            box-sizing: border-box;
+        }
+
+        .radio-group label {
+            margin: 0;
+            color: #333;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .idx-num {
+            color: #FF8080;
+            font-weight: bold;
+            margin-right: 2px;
+        }
+
+        .nav-home {
+            background: #fff;
+            color: #4A90E2;
+            padding: 7px 14px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 600;
+            font-family: inherit;
+            margin-right: 8px;
+            display: inline-block;
+            flex: 0 0 auto;
+            min-width: auto;
+            border: 1.5px solid #4A90E2;
+            transition: background 0.15s, color 0.15s;
+        }
+        .nav-home:hover {
+            background: #4A90E2;
+            color: #fff;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;">
+            <h1 style="margin:0;">🌍 데이터 생성 마법사 (price & WebM Ver)</h1>
+            <a href="help.html" target="_blank" rel="noopener" style="
+                display:inline-flex; align-items:center; gap:6px;
+                padding:10px 16px; background:#FFB7B2; color:#fff;
+                border-radius:10px; text-decoration:none; font-weight:bold;
+                font-size:0.9rem; flex-shrink:0;
+                transition: background 0.2s, transform 0.2s;
+            " onmouseover="this.style.background='#FF8080'; this.style.transform='translateY(-2px)';"
+               onmouseout="this.style.background='#FFB7B2'; this.style.transform='none';">📘 설명서</a>
+        </div>
+        <p style="text-align:right; font-size:0.85rem; color:#999; margin:4px 0 8px;">v3.0 · Firestore · Updated 2026-04-21</p>
+
+        <!-- 관리자 로그인 바 -->
+        <div id="authBar" style="background:#f5f8ff; border:1px solid #4A90E2; border-radius:10px; padding:12px 16px; margin-bottom:15px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <div style="display:flex; align-items:center; gap:10px;">
+                <a href="admin.html" class="nav-home">🏠 홈</a>
+                <div id="authStatus" style="font-size:0.95rem; color:#555;">🔒 로그인 필요</div>
+            </div>
+            <div>
+                <button id="btnLogin" onclick="adminLogin()" style="background:#4A90E2; color:#fff; border:none; padding:8px 16px; border-radius:8px; cursor:pointer; font-family:'NanumSquareRoundB'; font-size:0.9rem;">Google 로그인</button>
+                <button id="btnLogout" onclick="adminLogout()" style="display:none; background:#ccc; color:#333; border:none; padding:8px 16px; border-radius:8px; cursor:pointer; font-family:'NanumSquareRoundB'; font-size:0.9rem;">로그아웃</button>
+            </div>
+        </div>
+
+        <!-- 탭 -->
+        <div style="display:flex; gap:0; margin-bottom:20px; border-bottom:3px solid #4A90E2;">
+            <button id="tabViewer" onclick="switchTab('viewer')" style="flex:1; padding:12px; font-size:1.1rem; font-family:'NanumSquareRoundB'; border:none; cursor:pointer; border-radius:10px 10px 0 0; background:#4A90E2; color:#fff; font-weight:bold;">🔍 뷰어</button>
+            <button id="tabCreate" onclick="switchTab('create')" style="flex:1; padding:12px; font-size:1.1rem; font-family:'NanumSquareRoundB'; border:none; cursor:pointer; border-radius:10px 10px 0 0; background:#f0f0f0; color:#999;">📝 생성</button>
+        </div>
+
+        <!-- ========== 뷰어 패널 ========== -->
+        <div id="viewerPanel">
+            <div class="section" style="border-color:#4A90E2; background:#F5F8FF;">
+                <h3 style="color:#4A90E2;">☁️ Firestore에서 불러오기</h3>
+                <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+                    <button id="btnLoadFirestore" onclick="loadFromFirestore()" style="background:#4A90E2; color:#fff; border:none; padding:10px 20px; border-radius:8px; cursor:pointer; font-family:'NanumSquareRoundB'; font-size:0.95rem; flex-shrink:0;">☁️ Firestore 로드</button>
+                    <select id="brandFilter" onchange="applyBrandFilter()" style="padding:8px 12px; border-radius:8px; border:1px solid #ccc; font-family:'NanumSquareRoundB';">
+                        <option value="all">전체 브랜드</option>
+                        <option value="armii">🎀 Armii</option>
+                        <option value="lumi">🩰 Lumidoll</option>
+                        <option value="momo">💖 Momolike</option>
+                    </select>
+                    <select id="viewerLang" style="padding:8px 12px; border-radius:8px; border:1px solid #ccc; font-family:'NanumSquareRoundB';">
+                        <option value="ko">🇰🇷 KO</option>
+                        <option value="en">🇺🇸 EN</option>
+                        <option value="ja">🇯🇵 JA</option>
+                    </select>
+                    <span id="viewerCount" style="font-size:0.9rem; color:#888;">로그인 후 Firestore 로드 버튼을 누르세요</span>
+                    <button id="btnSaveFirestore" onclick="saveToFirestore()" style="display:none; background:#28a745; color:#fff; border:none; padding:8px 16px; border-radius:8px; cursor:pointer; font-family:'NanumSquareRoundB'; font-size:0.9rem;">☁️ Firestore 저장</button>
+                </div>
+            </div>
+
+            <details style="background:#fafafa; border:1px solid #eee; border-radius:10px; padding:10px 14px; margin-bottom:15px;">
+                <summary style="cursor:pointer; font-size:0.9rem; color:#888;">📂 레거시: 파일에서 불러오기 (JS/JSON)</summary>
+                <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:10px;">
+                    <input type="file" id="viewerFileInput" accept=".js,.json" style="flex:1;">
+                    <button id="btnExportAll" onclick="exportAll()" style="display:none; background:#FF8080; color:#fff; border:none; padding:8px 16px; border-radius:8px; cursor:pointer; font-family:'NanumSquareRoundB'; font-size:0.9rem;">📦 JSON 내보내기</button>
+                </div>
+            </details>
+
+            <div id="viewerContent" style="display:none;">
+                <div style="display:flex; justify-content:center; align-items:center; gap:10px; margin:20px 0; flex-wrap:wrap;">
+                    <button onclick="viewerNav(-1)" style="background:#4A90E2; color:#fff; border:none; padding:10px 20px; border-radius:10px; cursor:pointer; font-size:1.1rem; font-family:'NanumSquareRoundB';">◀ 이전</button>
+                    <span id="viewerIdx" style="font-size:1.2rem; font-weight:bold; color:#333; min-width:80px; text-align:center;">1 / 1</span>
+                    <button onclick="viewerNav(1)" style="background:#4A90E2; color:#fff; border:none; padding:10px 20px; border-radius:10px; cursor:pointer; font-size:1.1rem; font-family:'NanumSquareRoundB';">다음 ▶</button>
+                    <span style="color:#ddd; font-size:1.2rem; margin:0 4px;">|</span>
+                    <button onclick="loadToEditor()" style="background:#FF8080; color:#fff; border:none; padding:10px 20px; border-radius:10px; cursor:pointer; font-size:1rem; font-family:'NanumSquareRoundB';">✏️ 편집</button>
+                    <button onclick="startNewItem()" style="background:#B5EAD7; color:#555; border:none; padding:10px 20px; border-radius:10px; cursor:pointer; font-size:1rem; font-family:'NanumSquareRoundB';">➕ 새로 만들기</button>
+                    <button onclick="deleteCurrentItem()" id="btnDeleteItem" style="background:#dc3545; color:#fff; border:none; padding:10px 20px; border-radius:10px; cursor:pointer; font-size:1rem; font-family:'NanumSquareRoundB';">🗑️ 삭제</button>
+                </div>
+
+                <div class="section" style="border-color:#FFB7B2;">
+                    <div style="display:flex; gap:20px; align-items:flex-start; flex-wrap:wrap;">
+                        <div id="viewerThumb" style="width:120px; height:120px; background:#f0f0f0; border-radius:10px; overflow:hidden; flex-shrink:0; display:flex; align-items:center; justify-content:center;">
+                            <span style="color:#ccc;">No Image</span>
+                        </div>
+                        <div style="flex:1; min-width:200px;">
+                            <div id="viewerId" style="font-size:0.85rem; color:#999; margin-bottom:4px;"></div>
+                            <div id="viewerTitle" style="font-size:1.4rem; font-weight:bold; color:#333; margin-bottom:8px;"></div>
+                            <div id="viewerTags" style="margin-bottom:8px;"></div>
+                            <div id="viewerMeta" style="font-size:0.85rem; color:#777;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section" style="border-color:#B5EAD7;">
+                    <h3 style="color:#2d6a4f;">📁 파일 목록</h3>
+                    <div id="viewerFiles"></div>
+                </div>
+
+                <div class="section" style="border-color:#C7CEEA;">
+                    <h3 style="color:#4A90E2;">🖼️ 상세 이미지</h3>
+                    <div id="viewerDetails"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== 생성 패널 ========== -->
+        <div id="createPanel" style="display:none;">
+
+        <div class="top-btn-area">
+            <button class="btn-reset-all" onclick="resetAll()">🔄 초기화</button>
+        </div>
+
+        <div class="section" style="border: 3px solid #FF8080; background: #FFF9F9;">
+            <h3 style="color:#D32F2F;">🔑 메인 코드 (Master Key)</h3>
+            <input type="text" id="mainCode" class="main-code" placeholder="예: AC000">
+        </div>
+
+        <div class="section">
+            <h3>1. 기본 정보</h3>
+            <div class="row-2">
+                <div class="input-group">
+                    <label>ID (자동 고정)</label>
+                    <input type="text" id="id" placeholder="메인 코드와 동일" disabled>
+                </div>
+                <div class="input-group">
+                    <label>🏷️ 브랜드 선택</label>
+                    <select id="tagTop" style="font-family: 'NanumSquareRoundB'; font-size: 1rem;">
+                        <option value="Armii">🎀 아르미 공작소</option>
+                        <option value="Lumidoll">🩰 루미돌즈</option>
+                        <option value="Momolike">💖 모모라이크</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>📄 매수 (sheetCount)</label>
+                    <input type="number" id="sheetCount" value="0" min="0" placeholder="예: 5"
+                        onfocus="if(this.value=='0')this.value='';" onblur="if(this.value=='')this.value='0';">
+                </div>
+                <div class="input-group">
+                    <label for="isNewToggle">🆕 NEW 배지 (isNew)</label>
+                    <div style="display:flex; align-items:center; gap:8px; padding:0 12px; background:#fff5f5; border:1px solid #ffd6d6; border-radius:8px; height:42px; box-sizing:border-box;">
+                        <input type="checkbox" id="isNewToggle">
+                        <label for="isNewToggle" style="font-size:0.9rem; color:#555; cursor:pointer; margin:0;">신규 항목으로 표시</label>
+                    </div>
+                </div>
+                <div class="input-group" style="grid-column: span 2;">
+                    <label>💰 가격 설정 (Price)</label>
+                    <div style="display: flex; gap: 10px;">
+                        <select id="priceType" style="flex: 1; font-family: 'NanumSquareRoundB';"
+                            onchange="updatePriceUI()">
+                            <option value="free">💖 무료 (Free)</option>
+                            <option value="paid">💵 유료 (Paid)</option>
+                            <option value="point">🪙 포인트 (Point)</option>
+                        </select>
+                        <input type="number" id="priceValue" value="0" min="0" placeholder="금액/포인트" style="flex: 1;"
+                            onfocus="if(this.value=='0')this.value='';" onblur="if(this.value=='')this.value='0';">
+                        <input type="text" id="priceCurrency" value="KRW" placeholder="통화(KRW)" style="flex: 0.5;">
+                    </div>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label>제목 (KO / EN / JA)</label>
+                <div class="row-3">
+                    <input type="text" id="title_ko" class="lang-ko" placeholder="🇰🇷 한국어 제목">
+                    <input type="text" id="title_en" class="lang-en" placeholder="🇺🇸 English Title">
+                    <input type="text" id="title_ja" class="lang-ja" placeholder="🇯🇵 日本語 タイトル">
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label>🖼️ 썸네일 다국어 이미지</label>
+                <div style="display:flex; gap:12px; padding:10px 14px; background:#f5f0ff; border-radius:8px; margin-bottom:10px; align-items:center; border:1px solid #e0d6f0;">
+                    <span style="font-size:0.8rem; color:#999; white-space:nowrap;">다국어 이미지</span>
+                    <label style="font-size:0.85rem; cursor:pointer; display:flex; align-items:center; gap:4px; color:#555;">
+                        <input type="checkbox" id="thumbLangEn"> 🇺🇸 EN 별도
+                    </label>
+                    <span style="color:#333; font-weight:bold; font-size:1.1rem;">|</span>
+                    <label style="font-size:0.85rem; display:flex; align-items:center; gap:4px; color:#555;">
+                        🇯🇵 JA
+                        <select id="thumbLangJa" style="font-size:0.8rem; padding:3px 8px; border-radius:5px; border:1px solid #ccc;">
+                            <option value="none">없음</option>
+                            <option value="own">별도 이미지</option>
+                            <option value="en">EN 이미지 사용</option>
+                        </select>
+                    </label>
+                    <span style="font-size:0.72rem; color:#aaa; margin-left:auto;">선택 시 다국어 이미지 경로 생성</span>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label>태그 자동 완성</label>
+                <div class="tag-btn-area">
+                    <button class="tag-btn" onclick="addTagPreset('paperDoll')">👗 페이퍼돌</button>
+                    <button class="tag-btn" onclick="addTagPreset('squishy')">🧸 스퀴시북</button>
+                    <button class="tag-btn" onclick="addTagPreset('paperToy')">🎲 페이퍼토이</button>
+                    <button class="tag-btn" onclick="addTagPreset('photoCard')">📸 포토카드</button>
+                    <button class="tag-btn" onclick="addTagPreset('blindBag')">🎁 블라인드백</button>
+                    <button class="tag-btn" onclick="addTagPreset('making')">✂️ 종이만들기</button>
+                    <!--                     <button class="tag-btn" onclick="addTagPreset('coloring')">🎨 색칠공부</button>
+                    <button class="tag-btn" onclick="addTagPreset('study')">📚 학습</button>
+                    <button class="tag-btn" onclick="addTagPreset('free')">💖 무료나눔</button> -->
+                    <button class="tag-btn btn-reset-tag" onclick="resetTags()">↺ 초기화</button>
+                </div>
+                <div class="row-3">
+                    <input type="text" id="tag_ko" class="lang-ko" placeholder="#태그">
+                    <input type="text" id="tag_en" class="lang-en" placeholder="#Tag">
+                    <input type="text" id="tag_ja" class="lang-ja" placeholder="#Tag">
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h3>2. 유튜브 (ID만)</h3>
+            <div class="row-3">
+                <input type="text" id="yt_ko" class="lang-ko" placeholder="🇰🇷 ID">
+                <input type="text" id="yt_en" class="lang-en" placeholder="🇺🇸 ID">
+                <input type="text" id="yt_ja" class="lang-ja" placeholder="🇯🇵 ID">
+            </div>
+        </div>
+
+        <div class="section">
+            <h3>3. 상세 이미지 설명 (이미지 자동 매칭) <button class="btn-add" onclick="addDetail()">+ 추가</button></h3>
+            <div id="detailContainer"></div>
+        </div>
+
+        <div class="section" style="border-color: #C7CEEA; background: #FBFCFF;">
+            <h3>4. 상세 안내 (가이드) 오버라이드 (비워두면 기본값 사용)</h3>
+            <div class="input-group">
+                <label>✂️ 준비물 (Materials)</label>
+                <div class="row-3">
+                    <textarea id="guide_mat_ko" class="lang-ko" placeholder="🇰🇷 한국어"></textarea>
+                    <textarea id="guide_mat_en" class="lang-en" placeholder="🇺🇸 English"></textarea>
+                    <textarea id="guide_mat_ja" class="lang-ja" placeholder="🇯🇵 日本語"></textarea>
+                </div>
+            </div>
+            <div class="input-group">
+                <label>📝 만드는 법 (How To Make)</label>
+                <div class="row-3">
+                    <textarea id="guide_how_ko" class="lang-ko" placeholder="🇰🇷 한국어"></textarea>
+                    <textarea id="guide_how_en" class="lang-en" placeholder="🇺🇸 English"></textarea>
+                    <textarea id="guide_how_ja" class="lang-ja" placeholder="🇯🇵 日本語"></textarea>
+                </div>
+            </div>
+            <div class="input-group">
+                <label>💡 아르미의 꿀팁 (Tips)</label>
+                <div class="row-3">
+                    <textarea id="guide_tips_ko" class="lang-ko" placeholder="🇰🇷 한국어"></textarea>
+                    <textarea id="guide_tips_en" class="lang-en" placeholder="🇺🇸 English"></textarea>
+                    <textarea id="guide_tips_ja" class="lang-ja" placeholder="🇯🇵 日本語"></textarea>
+                </div>
+            </div>
+        </div>
+
+        <div class="section" style="border-color: #B5EAD7; background: #FAFFFD;">
+            <h3>5. 다운로드 파일 <button class="btn-add" onclick="addFile()">+ 추가</button></h3>
+            <div id="fileContainer"></div>
+        </div>
+
+        <!-- 뷰어에서 편집 중일 때 보이는 버튼 -->
+        <div id="applyBar" style="display:none; margin-top:30px;">
+            <button class="btn-generate" style="background:#4A90E2; box-shadow: 0 5px 0 #357ABD;" onclick="applyToViewer()">✅ 적용 & 돌아가기</button>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 15px; margin-top: 15px;">
+            <button class="btn-generate" onclick="generateCode()">✨ 코드 생성하기</button>
+            <button class="btn-generate" style="background:#4A90E2; box-shadow: 0 5px 0 #357ABD;"
+                onclick="saveAsJson()">💾 JSON 저장하기</button>
+        </div>
+
+        <div class="result-area">
+            <button class="btn-copy" onclick="copyCode()">복사</button>
+            <textarea id="resultCode" readonly placeholder="[코드 생성하기] 버튼을 누르면 여기에 나타납니다."></textarea>
+        </div>
+
+        </div><!-- /createPanel -->
+    </div>
+
+    <script>
+        const tagPresets = {
+            paperDoll: { ko: "#페이퍼돌", en: "#PaperDoll", ja: "#着せ替え" },
+            squishy: { ko: "#스퀴시북", en: "#SquishyBook", ja: "#スクイーズブック" },
+            paperToy: { ko: "#페이퍼토이", en: "#PaperToy", ja: "#ペーパートイ" },
+            photoCard: { ko: "#포토카드", en: "#PhotoCard", ja: "#フォトカード" },
+            blindBag: { ko: "#블라인드백", en: "#BlindBag", ja: "#ブラインドバッグ" },
+            making: { ko: "#종이만들기", en: "#PaperCrafts", ja: "#ペーパークラフト" },
+            coloring: { ko: "#색칠공부", en: "#Coloring", ja: "#塗り絵" },
+            study: { ko: "#학습", en: "#Study", ja: "#学習" },
+            free: { ko: "#무료나눔", en: "#Free", ja: "#無料配布" }
+        };
+
+        function addTagPreset(key) {
+            const preset = tagPresets[key]; if (!preset) return;
+            appendTag('tag_ko', preset.ko); appendTag('tag_en', preset.en); appendTag('tag_ja', preset.ja);
+        }
+        function appendTag(id, val) {
+            const el = document.getElementById(id);
+            if (el.value === "") el.value = val; else if (!el.value.includes(val)) el.value += " " + val;
+        }
+        function resetTags() {
+            document.getElementById('tag_ko').value = ""; document.getElementById('tag_en').value = ""; document.getElementById('tag_ja').value = "";
+        }
+        function resetAll() {
+            if (!confirm("초기화 할까요?")) return;
+            document.querySelectorAll('input, textarea').forEach(el => { if (el.id !== 'baseVar') el.value = ''; });
+            document.getElementById('sheetCount').value = '0';
+            document.getElementById('priceType').selectedIndex = 0;
+            document.getElementById('priceValue').value = '0';
+            document.getElementById('priceCurrency').value = 'KRW';
+            document.getElementById('tagTop').selectedIndex = 0;
+            document.getElementById('isNewToggle').checked = false;
+            document.getElementById('thumbLangEn').checked = false;
+            document.getElementById('thumbLangJa').value = 'none';
+            updatePriceUI();
+            document.getElementById('detailContainer').innerHTML = "";
+            document.getElementById('fileContainer').innerHTML = "";
+            addDetail(); addFile();
+        }
+        window.onload = function () {
+            addDetail(); addFile(); updatePriceUI();
+
+            // 제목 변경 시 파일 항목 제목 동기화
+            ['title_ko', 'title_en', 'title_ja'].forEach(id => {
+                document.getElementById(id).addEventListener('input', syncFileTitles);
+            });
+        };
+
+        function syncFileTitles() {
+            const ko = document.getElementById('title_ko').value;
+            const en = document.getElementById('title_en').value;
+            const ja = document.getElementById('title_ja').value;
+            document.querySelectorAll('.file-item').forEach(item => {
+                const fKo = item.querySelector('.f-title-ko');
+                const fEn = item.querySelector('.f-title-en');
+                const fJa = item.querySelector('.f-title-ja');
+                // 비어있거나 이전 제목과 같으면 덮어쓰기 (수동 입력은 유지)
+                if (!fKo._userEdited) fKo.value = ko;
+                if (!fEn._userEdited) fEn.value = en;
+                if (!fJa._userEdited) fJa.value = ja;
+            });
+        }
+
+        function updatePriceUI() {
+            const type = document.getElementById('priceType').value;
+            const valInput = document.getElementById('priceValue');
+            const currInput = document.getElementById('priceCurrency');
+
+            // 통화 단위는 항상 비활성화 (자동 설정된 값만 사용)
+            currInput.disabled = true;
+
+            if (type === 'free') {
+                valInput.value = '0';
+                valInput.disabled = true;
+            } else {
+                valInput.disabled = false;
+                if (type === 'point') {
+                    currInput.value = 'point';
+                } else if (type === 'paid') {
+                    currInput.value = 'jem';
+                }
+            }
+        }
+
+        function addDetail() {
+            const div = document.createElement('div');
+            div.className = 'input-group detail-item';
+            div.style.borderTop = "1px solid #eee"; div.style.paddingTop = "15px";
+
+            const index = document.querySelectorAll('.detail-item').length;
+
+            div.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+                <label class="detail-label"><span class="idx-num">${index}</span>번째 상세 이미지 설명</label>
+                <div style="display:flex; gap:4px; align-items:center;">
+                    <div style="display:flex; gap:8px; align-items:center; background:#f5f0ff; padding:3px 10px; border-radius:6px; border:1px solid #e0d6f0;">
+                        <span style="font-size:0.75rem; color:#999;">이미지</span>
+                        <label style="font-size:0.8rem; color:#555; cursor:pointer; display:flex; align-items:center; gap:2px;">
+                            <input type="checkbox" class="d-lang-en-check"> 🇺🇸 EN
+                        </label>
+                        <span style="color:#333; font-weight:bold;">|</span>
+                        <label style="font-size:0.8rem; color:#555; display:flex; align-items:center; gap:2px;">
+                            🇯🇵
+                            <select class="d-lang-ja-select" style="font-size:0.75rem; padding:1px 4px; border-radius:3px; border:1px solid #ccc;">
+                                <option value="none">없음</option>
+                                <option value="own">별도</option>
+                                <option value="en">EN사용</option>
+                            </select>
+                        </label>
+                    </div>
+                    <label style="font-size:0.8rem; color:#666; cursor:pointer; display:flex; align-items:center; gap:3px;">
+                        <input type="checkbox" class="d-webm-check"> 🎬 WebM
+                    </label>
+                    <button type="button" class="btn-insert-link" onclick="insertLink(this)" style="background:#815bdc;color:#fff;border:none;padding:5px 12px;border-radius:10px;cursor:pointer;font-size:0.8rem;">🔗 링크 삽입</button>
+                    <button type="button" class="btn-remove" onclick="removeDetail(this)">삭제</button>
+                </div>
+            </div>
+            <div class="row-3">
+                <textarea class="d-desc-ko lang-ko" placeholder="🇰🇷 설명"></textarea>
+                <textarea class="d-desc-en lang-en" placeholder="🇺🇸 Desc"></textarea>
+                <textarea class="d-desc-ja lang-ja" placeholder="🇯🇵 説明"></textarea>
+            </div>
+            <div style="margin-top:8px; display:flex; align-items:center; gap:8px; padding:6px 10px; background:#f0f7ff; border:1px solid #d6e6f0; border-radius:6px;">
+                <span style="font-size:0.8rem; color:#666; white-space:nowrap;">💎 유료 도안 추천 코드</span>
+                <input type="text" class="d-linked-code" placeholder="예: AC131 (비우면 비활성)" style="flex:1; font-size:0.85rem; padding:4px 8px; border:1px solid #ccc; border-radius:4px;">
+            </div>
+        `;
+            document.getElementById('detailContainer').appendChild(div);
+        }
+
+        function insertLink(btn) {
+            const url = prompt('연결할 링크 URL을 입력하세요:', 'https://');
+            if (!url || url === 'https://') return;
+
+            const linkHtml = `<a href='${url}' target='_blank' class='desc-shop-link'>https://armiicraft.shop/</a>`;
+
+            const detailItem = btn.closest('.detail-item');
+            detailItem.querySelectorAll('textarea').forEach(ta => {
+                ta.value += linkHtml;
+            });
+        }
+
+        function removeDetail(btn) {
+            btn.closest('.detail-item').remove();
+            reorderDetails();
+        }
+
+        function reorderDetails() {
+            document.querySelectorAll('.detail-item').forEach((item, idx) => {
+                item.querySelector('.idx-num').innerText = idx;
+            });
+        }
+
+        function addFile() {
+            const div = document.createElement('div');
+            div.className = 'input-group file-item';
+            div.style.borderTop = "1px solid #B5EAD7"; div.style.paddingTop = "15px";
+            const uniqueName = "opt_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
+            const currentTitleKo = document.getElementById('title_ko').value || "";
+            const currentTitleEn = document.getElementById('title_en').value || "";
+            const currentTitleJa = document.getElementById('title_ja').value || "";
+
+            div.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+                <label>📂 파일 정보</label>
+                <div style="display:flex; gap:4px; align-items:center;">
+                    <div style="display:flex; gap:8px; align-items:center; background:#f0f8f0; padding:3px 10px; border-radius:6px; border:1px solid #c5e5c5;">
+                        <span style="font-size:0.75rem; color:#999;">PDF</span>
+                        <label style="font-size:0.8rem; color:#555; cursor:pointer; display:flex; align-items:center; gap:2px;">
+                            <input type="checkbox" class="f-lang-en-check"> 🇺🇸 EN
+                        </label>
+                        <span style="color:#333; font-weight:bold;">|</span>
+                        <label style="font-size:0.8rem; color:#555; display:flex; align-items:center; gap:2px;">
+                            🇯🇵
+                            <select class="f-lang-ja-select" style="font-size:0.75rem; padding:1px 4px; border-radius:3px; border:1px solid #ccc;">
+                                <option value="none">없음</option>
+                                <option value="own">별도</option>
+                                <option value="en">EN사용</option>
+                            </select>
+                        </label>
+                    </div>
+                    <button type="button" class="btn-remove" onclick="this.closest('.file-item').remove()">삭제</button>
+                </div>
+            </div>
+            <div class="file-controls">
+                <div class="radio-group" style="flex: 2;">
+                    <label><input type="radio" name="${uniqueName}" value="none" checked> ⚪ 없음</label>
+                    <label><input type="radio" name="${uniqueName}" value="color"> 🎨 컬러</label>
+                    <label><input type="radio" name="${uniqueName}" value="bw"> 🖤 흑백</label>
+                </div>
+                <div style="flex: 1;">
+                    <input type="text" class="f-pwd" placeholder="비밀번호(선택)" style="height:42px;">
+                </div>
+            </div>
+            <div class="row-3">
+                <input type="text" class="f-title-ko lang-ko" value="${currentTitleKo}" placeholder="🇰🇷 제목">
+                <input type="text" class="f-title-en lang-en" value="${currentTitleEn}" placeholder="🇺🇸 Title">
+                <input type="text" class="f-title-ja lang-ja" value="${currentTitleJa}" placeholder="🇯🇵 タイトル">
+            </div>
+        `;
+            document.getElementById('fileContainer').appendChild(div);
+
+            // 파일 제목을 수동 편집하면 동기화 대상에서 제외
+            div.querySelectorAll('.f-title-ko, .f-title-en, .f-title-ja').forEach(inp => {
+                inp.addEventListener('input', () => { inp._userEdited = true; });
+            });
+        }
+
+        // jaMode: false/'none' = 생략, 'own' = 별도 이미지, 'en' = EN 이미지 사용
+        function getMultilangImg(mainCode, fileName, useEn = false, jaMode = 'none') {
+            const enFile = fileName.replace(/(\.\w+)$/, '_en$1');
+            const jaFile = jaMode === 'en' ? enFile : fileName.replace(/(\.\w+)$/, '_ja$1');
+            let lines = [`ko: IMG_URL + "${mainCode}_${fileName}"`];
+            if (useEn) lines.push(`en: IMG_URL + "${mainCode}_${enFile}"`);
+            if (jaMode === 'own' || jaMode === 'en') lines.push(`ja: IMG_URL + "${mainCode}_${jaFile}"`);
+            return `{ ${lines.join(', ')} }`;
+        }
+
+        function safeStr(str) { return str ? str.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\n/g, '\\n') : ""; }
+
+        function generateCode() {
+            const mainCode = document.getElementById('mainCode').value.trim() || "CODE";
+            const id = mainCode;
+            const tagTop = document.getElementById('tagTop').value;
+            const price = {
+                type: document.getElementById('priceType').value,
+                value: parseInt(document.getElementById('priceValue').value) || 0,
+                currency: document.getElementById('priceCurrency').value.trim() || "KRW"
+            };
+
+            let priceStr = `{ type: "${price.type}" }`;
+            if (price.type !== 'free') {
+                priceStr = `{ type: "${price.type}", value: ${price.value}, currency: "${price.currency}" }`;
+            }
+
+            const title = {
+                ko: safeStr(document.getElementById('title_ko').value),
+                en: safeStr(document.getElementById('title_en').value),
+                ja: safeStr(document.getElementById('title_ja').value)
+            };
+            const tag = {
+                ko: safeStr(document.getElementById('tag_ko').value),
+                en: safeStr(document.getElementById('tag_en').value),
+                ja: safeStr(document.getElementById('tag_ja').value)
+            };
+            const youtube = {
+                ko: safeStr(document.getElementById('yt_ko').value),
+                en: safeStr(document.getElementById('yt_en').value),
+                ja: safeStr(document.getElementById('yt_ja').value)
+            };
+
+            const materials = {
+                ko: safeStr(document.getElementById('guide_mat_ko').value),
+                en: safeStr(document.getElementById('guide_mat_en').value),
+                ja: safeStr(document.getElementById('guide_mat_ja').value)
+            };
+            const howTo = {
+                ko: safeStr(document.getElementById('guide_how_ko').value),
+                en: safeStr(document.getElementById('guide_how_en').value),
+                ja: safeStr(document.getElementById('guide_how_ja').value)
+            };
+            const tips = {
+                ko: safeStr(document.getElementById('guide_tips_ko').value),
+                en: safeStr(document.getElementById('guide_tips_en').value),
+                ja: safeStr(document.getElementById('guide_tips_ja').value)
+            };
+
+            const thumbEn = document.getElementById('thumbLangEn').checked;
+            const thumbJa = document.getElementById('thumbLangJa').value;
+            const img_main = getMultilangImg(mainCode, "thumbNail.webp", thumbEn, thumbJa);
+
+            let details = [];
+            document.querySelectorAll('.detail-item').forEach((item, index) => {
+                const isWebm = item.querySelector('.d-webm-check')?.checked;
+                const useEn = item.querySelector('.d-lang-en-check')?.checked;
+                const jaMode = item.querySelector('.d-lang-ja-select')?.value || 'none';
+                const ext = isWebm ? '.webm' : '.webp';
+                const fileName = `${index}${ext}`;
+                const img = getMultilangImg(mainCode, fileName, useEn, jaMode);
+                const ko = safeStr(item.querySelector('.d-desc-ko').value);
+                const en = safeStr(item.querySelector('.d-desc-en').value);
+                const ja = safeStr(item.querySelector('.d-desc-ja').value);
+                const linkedCode = item.querySelector('.d-linked-code')?.value.trim();
+                const linkedLine = linkedCode ? `,\n                linkedCode: "${linkedCode}"` : '';
+
+                details.push(`
+            {
+                img: ${img},
+                desc: { ko: "${ko}", en: "${en}", ja: "${ja}" }${linkedLine}
+            }`);
+            });
+
+            let files = [];
+            document.querySelectorAll('.file-item').forEach(item => {
+                const pwd = item.querySelector('.f-pwd').value.trim();
+                let t_ko = safeStr(item.querySelector('.f-title-ko').value) || title.ko || mainCode;
+                let t_en = safeStr(item.querySelector('.f-title-en').value) || title.en || mainCode;
+                let t_ja = safeStr(item.querySelector('.f-title-ja').value) || title.ja || mainCode;
+
+                const radio = item.querySelector('input[type="radio"]:checked');
+                const opt = radio ? radio.value : "none";
+
+                let s_ko = "", s_en = "", s_ja = "", s_url = "";
+                if (opt === "color") { s_ko = "_컬러"; s_en = "_color"; s_ja = "_カラー"; s_url = "_color"; }
+                else if (opt === "bw") { s_ko = "_흑백"; s_en = "_grayscale"; s_ja = "_モノクロ"; s_url = "_grayscale"; }
+
+                const fUseEn = item.querySelector('.f-lang-en-check')?.checked;
+                const fJaMode = item.querySelector('.f-lang-ja-select')?.value || 'none';
+
+                let urlStr = `IMG_URL + "${mainCode}${s_url}.pdf"`;
+                if (fUseEn || fJaMode !== 'none') {
+                    let urlParts = [`ko: IMG_URL + "${mainCode}${s_url}.pdf"`];
+                    if (fUseEn) urlParts.push(`en: IMG_URL + "${mainCode}${s_url}_en.pdf"`);
+                    const jaUrl = fJaMode === 'en' ? `${mainCode}${s_url}_en.pdf` : `${mainCode}${s_url}_ja.pdf`;
+                    if (fJaMode === 'own' || fJaMode === 'en') urlParts.push(`ja: IMG_URL + "${jaUrl}"`);
+                    urlStr = `{ ${urlParts.join(', ')} }`;
+                }
+
+                files.push(`
+            {
+                name: { ko: "${mainCode}_${t_ko}${s_ko}.pdf", en: "${mainCode}_${t_en}${s_en}.pdf", ja: "${mainCode}_${t_ja}${s_ja}.pdf" },
+                url: ${urlStr},
+                pwd: "${pwd}"
+            }`);
+            });
+
+            const sheetCount = parseInt(document.getElementById('sheetCount').value) || 0;
+            const isNewLine = document.getElementById('isNewToggle').checked ? `\n        isNew: true,` : '';
+
+            const result = `
+    "${id}": {
+        id: "${id}",
+        tagTop: "${tagTop}",
+        sheetCount: ${sheetCount},${isNewLine}
+        title: { ko: "${title.ko}", en: "${title.en}", ja: "${title.ja}" },
+        tag: { ko: "${tag.ko}", en: "${tag.en}", ja: "${tag.ja}" },
+        img: ${img_main},
+        price: ${priceStr},
+        
+        files: [${files.join(',')}
+        ],
+
+        youtube: {
+            ko: "${youtube.ko}",
+            en: "${youtube.en}",
+            ja: "${youtube.ja}"
+        },
+
+        materials: {
+            ko: "${materials.ko}",
+            en: "${materials.en}",
+            ja: "${materials.ja}"
+        },
+        howTo: {
+            ko: "${howTo.ko}",
+            en: "${howTo.en}",
+            ja: "${howTo.ja}"
+        },
+        tips: {
+            ko: "${tips.ko}",
+            en: "${tips.en}",
+            ja: "${tips.ja}"
+        },
+
+        details: [${details.join(',')}
+        ]
+    },`;
+
+            document.getElementById('resultCode').value = result;
+        }
+
+        function copyCode() {
+            const textarea = document.getElementById('resultCode');
+            textarea.select();
+            document.execCommand('copy');
+            alert("복사 완료!");
+        }
+
+        function saveAsJson() {
+            const mainCode = document.getElementById('mainCode').value.trim() || "CODE";
+            const brandSelection = document.getElementById('tagTop').value;
+            let imgPrefix = "armii/";
+            if (brandSelection === "Lumidoll") imgPrefix = "Lumidolls/";
+            if (brandSelection === "Momolike") imgPrefix = "Momolike/";
+
+            const title = {
+                ko: document.getElementById('title_ko').value,
+                en: document.getElementById('title_en').value,
+                ja: document.getElementById('title_ja').value
+            };
+            const tag = {
+                ko: document.getElementById('tag_ko').value,
+                en: document.getElementById('tag_en').value,
+                ja: document.getElementById('tag_ja').value
+            };
+            const youtube = {
+                ko: document.getElementById('yt_ko').value,
+                en: document.getElementById('yt_en').value,
+                ja: document.getElementById('yt_ja').value
+            };
+            const materials = {
+                ko: document.getElementById('guide_mat_ko').value,
+                en: document.getElementById('guide_mat_en').value,
+                ja: document.getElementById('guide_mat_ja').value
+            };
+            const howTo = {
+                ko: document.getElementById('guide_how_ko').value,
+                en: document.getElementById('guide_how_en').value,
+                ja: document.getElementById('guide_how_ja').value
+            };
+            const tips = {
+                ko: document.getElementById('guide_tips_ko').value,
+                en: document.getElementById('guide_tips_en').value,
+                ja: document.getElementById('guide_tips_ja').value
+            };
+
+            const details = [];
+            document.querySelectorAll('.detail-item').forEach((item, index) => {
+                const isWebm = item.querySelector('.d-webm-check')?.checked;
+                const useEn = item.querySelector('.d-lang-en-check')?.checked;
+                const jaMode = item.querySelector('.d-lang-ja-select')?.value || 'none';
+                const ext = isWebm ? '.webm' : '.webp';
+                const imgObj = { ko: imgPrefix + mainCode + "_" + index + ext };
+                if (useEn) imgObj.en = imgPrefix + mainCode + "_" + index + "_en" + ext;
+                if (jaMode === 'own') imgObj.ja = imgPrefix + mainCode + "_" + index + "_ja" + ext;
+                else if (jaMode === 'en') imgObj.ja = imgPrefix + mainCode + "_" + index + "_en" + ext;
+                const detailEntry = {
+                    img: imgObj,
+                    desc: {
+                        ko: item.querySelector('.d-desc-ko').value,
+                        en: item.querySelector('.d-desc-en').value,
+                        ja: item.querySelector('.d-desc-ja').value
+                    }
+                };
+                const linkedCode = item.querySelector('.d-linked-code')?.value.trim();
+                if (linkedCode) detailEntry.linkedCode = linkedCode;
+                details.push(detailEntry);
+            });
+
+            const files = [];
+            document.querySelectorAll('.file-item').forEach(item => {
+                const pwd = item.querySelector('.f-pwd').value.trim();
+                let t_ko = item.querySelector('.f-title-ko').value || title.ko || mainCode;
+                let t_en = item.querySelector('.f-title-en').value || title.en || mainCode;
+                let t_ja = item.querySelector('.f-title-ja').value || title.ja || mainCode;
+
+                const radio = item.querySelector('input[type="radio"]:checked');
+                const opt = radio ? radio.value : "none";
+
+                let s_ko = "", s_en = "", s_ja = "", s_url = "";
+                if (opt === "color") { s_ko = "_컬러"; s_en = "_color"; s_ja = "_カラー"; s_url = "_color"; }
+                else if (opt === "bw") { s_ko = "_흑백"; s_en = "_grayscale"; s_ja = "_モノクロ"; s_url = "_grayscale"; }
+
+                const fUseEn = item.querySelector('.f-lang-en-check')?.checked;
+                const fJaMode = item.querySelector('.f-lang-ja-select')?.value || 'none';
+
+                let urlVal = imgPrefix + mainCode + s_url + ".pdf";
+                if (fUseEn || fJaMode !== 'none') {
+                    urlVal = { ko: imgPrefix + mainCode + s_url + ".pdf" };
+                    if (fUseEn) urlVal.en = imgPrefix + mainCode + s_url + "_en.pdf";
+                    if (fJaMode === 'own') urlVal.ja = imgPrefix + mainCode + s_url + "_ja.pdf";
+                    else if (fJaMode === 'en') urlVal.ja = imgPrefix + mainCode + s_url + "_en.pdf";
+                }
+
+                files.push({
+                    name: {
+                        ko: `${mainCode}_${t_ko}${s_ko}.pdf`,
+                        en: `${mainCode}_${t_en}${s_en}.pdf`,
+                        ja: `${mainCode}_${t_ja}${s_ja}.pdf`
+                    },
+                    url: urlVal,
+                    pwd: pwd
+                });
+            });
+
+            const itemData = {
+                id: mainCode,
+                tagTop: brandSelection,
+                sheetCount: parseInt(document.getElementById('sheetCount').value) || 0,
+                title: title,
+                tag: tag,
+                img: (function () {
+                    const imgObj = { ko: imgPrefix + mainCode + "_thumbNail.webp" };
+                    if (document.getElementById('thumbLangEn').checked) imgObj.en = imgPrefix + mainCode + "_thumbNail_en.webp";
+                    const jaMode = document.getElementById('thumbLangJa').value;
+                    if (jaMode === 'own') imgObj.ja = imgPrefix + mainCode + "_thumbNail_ja.webp";
+                    else if (jaMode === 'en') imgObj.ja = imgPrefix + mainCode + "_thumbNail_en.webp";
+                    return imgObj;
+                })(),
+                price: (function () {
+                    const pType = document.getElementById('priceType').value;
+                    const pData = { type: pType };
+                    if (pType !== 'free') {
+                        pData.value = parseInt(document.getElementById('priceValue').value) || 0;
+                        pData.currency = document.getElementById('priceCurrency').value.trim() || "KRW";
+                    }
+                    return pData;
+                })(),
+                files: files,
+                youtube: youtube,
+                materials: materials,
+                howTo: howTo,
+                tips: tips,
+                details: details
+            };
+            if (document.getElementById('isNewToggle').checked) itemData.isNew = true;
+
+            const dataToSave = { [mainCode]: itemData };
+            const jsonStr = JSON.stringify(dataToSave, null, 4);
+
+            const brandForFile = brandSelection || "Data";
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            const fileName = `${brandForFile}_${year}${month}${day}.json`;
+
+            const blob = new Blob([jsonStr], { type: 'application/json' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = fileName;
+            link.click();
+            URL.revokeObjectURL(link.href);
+        }
+
+        // ========== 탭 전환 ==========
+        function switchTab(tab) {
+            const createPanel = document.getElementById('createPanel');
+            const viewerPanel = document.getElementById('viewerPanel');
+            const tabCreate = document.getElementById('tabCreate');
+            const tabViewer = document.getElementById('tabViewer');
+
+            if (tab === 'viewer') {
+                createPanel.style.display = 'none';
+                viewerPanel.style.display = 'block';
+                tabCreate.style.background = '#f0f0f0'; tabCreate.style.color = '#999';
+                tabViewer.style.background = '#4A90E2'; tabViewer.style.color = '#fff';
+            } else {
+                createPanel.style.display = 'block';
+                viewerPanel.style.display = 'none';
+                tabCreate.style.background = '#FF8080'; tabCreate.style.color = '#fff';
+                tabViewer.style.background = '#f0f0f0'; tabViewer.style.color = '#999';
+            }
+        }
+
+        // ========== 뷰어 ==========
+        const ASSET_BASE = "https://assets.armiicraft.com/";
+        let viewerItems = [];
+        let viewerKeys = [];
+        let viewerIdx = 0;
+        let viewerImgUrl = '';       // 로드된 파일의 IMG_URL 값
+        let editingFromViewer = false; // 뷰어에서 편집 중인지
+        let modifiedKeys = new Set();  // 수정된 아이템 추적
+
+        document.getElementById('viewerFileInput').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                try {
+                    parseContentFile(ev.target.result, file.name);
+                } catch (err) {
+                    alert("파일 파싱 실패: " + err.message);
+                }
+            };
+            reader.readAsText(file);
+        });
+
+        document.getElementById('viewerLang').addEventListener('change', () => {
+            if (viewerKeys.length > 0) renderViewerItem();
+        });
+
+        function parseContentFile(text, fileName) {
+            let data = null;
+
+            if (fileName.endsWith('.json')) {
+                const parsed = JSON.parse(text);
+                // JSON: { "AC114": {...}, "AC150": {...} } or wrapped
+                data = parsed;
+                // If wrapped like { "AC114": { ... } }, flatten
+                const firstKey = Object.keys(parsed)[0];
+                if (firstKey && parsed[firstKey].id) {
+                    data = parsed;
+                } else {
+                    // Might be single item
+                    data = parsed;
+                }
+            } else {
+                // JS file: extract the object
+                // IMG_URL 값 추출 (예: "armii/")
+                const imgUrlMatch = text.match(/IMG_URL\s*=\s*"([^"]*)"/);
+                const imgUrlVal = imgUrlMatch ? imgUrlMatch[1] : '';
+                viewerImgUrl = imgUrlVal;
+
+                let cleaned = text
+                    .replace(/\/\*[\s\S]*?\*\//g, '')
+                    .replace(/export\s+const\s+IMG_URL\s*=\s*"[^"]*"\s*;?/g, '')
+                    .replace(/export\s+const\s+\w+\s*=\s*/, 'var __extracted__ = ')
+                    .replace(/;\s*$/, '');
+
+                const fn = new Function(`
+                    const IMG_URL = "${imgUrlVal}";
+                    ${cleaned};
+                    return typeof __extracted__ !== 'undefined' ? __extracted__ : {};
+                `);
+                data = fn();
+            }
+
+            viewerKeys = Object.keys(data).filter(k => data[k] && data[k].id);
+            viewerItems = data;
+            viewerIdx = 0;
+
+            modifiedKeys.clear();
+            document.getElementById('viewerCount').innerText = `총 ${viewerKeys.length}개 항목`;
+            document.getElementById('btnExportAll').style.display = viewerKeys.length > 0 ? 'inline-block' : 'none';
+
+            if (viewerKeys.length > 0) {
+                document.getElementById('viewerContent').style.display = 'block';
+                renderViewerItem();
+            } else {
+                document.getElementById('viewerContent').style.display = 'none';
+                alert("콘텐츠 항목을 찾을 수 없습니다.");
+            }
+        }
+
+        function viewerNav(dir) {
+            if (viewerKeys.length === 0) return;
+            viewerIdx = (viewerIdx + dir + viewerKeys.length) % viewerKeys.length;
+            renderViewerItem();
+        }
+
+        function renderViewerItem() {
+            const key = viewerKeys[viewerIdx];
+            const item = viewerItems[key];
+            const lang = document.getElementById('viewerLang').value;
+
+            document.getElementById('viewerIdx').innerText = `${viewerIdx + 1} / ${viewerKeys.length}`;
+
+            // ID & Title
+            document.getElementById('viewerId').innerText = `${item.id} · ${item.tagTop || ''} · ${item.sheetCount || 0}장`;
+            const titleStr = item.title?.[lang] || item.title?.['ko'] || item.id || '';
+            const safeTitle = titleStr.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            const newBadge = item.isNew
+                ? `<span style="display:inline-block; background:#FF8080; color:#fff; padding:3px 10px; border-radius:10px; font-size:0.75rem; font-weight:bold; vertical-align:middle; margin-right:8px; letter-spacing:0.5px;">NEW</span>`
+                : '';
+            document.getElementById('viewerTitle').innerHTML = newBadge + safeTitle;
+
+            // Tags
+            const tagStr = item.tag?.[lang] || item.tag?.['ko'] || '';
+            document.getElementById('viewerTags').innerHTML = tagStr.split(/\s+/).filter(Boolean)
+                .map(t => `<span style="display:inline-block; background:#FFF0F0; color:#FF8080; padding:3px 10px; border-radius:12px; font-size:0.8rem; margin:2px;">${t}</span>`)
+                .join('');
+
+            // Meta (price)
+            const price = item.price || {};
+            let priceText = '무료';
+            if (price.type === 'point') priceText = `${price.value} 포인트`;
+            else if (price.type === 'paid') priceText = `${price.value} ${price.currency || 'jem'}`;
+            document.getElementById('viewerMeta').innerText = `가격: ${priceText}`;
+
+            // Thumbnail
+            const thumbEl = document.getElementById('viewerThumb');
+            const imgPath = item.img?.[lang] || item.img?.['ko'] || '';
+            if (imgPath) {
+                thumbEl.innerHTML = `<img src="${ASSET_BASE}${imgPath}" style="width:100%; height:100%; object-fit:cover;" onerror="this.parentElement.innerHTML='<span style=color:#ccc>Load Error</span>'">`;
+            } else {
+                thumbEl.innerHTML = '<span style="color:#ccc;">No Image</span>';
+            }
+
+            // Files
+            const filesEl = document.getElementById('viewerFiles');
+            if (item.files && item.files.length > 0) {
+                filesEl.innerHTML = item.files.map((f, i) => {
+                    const fName = f.name?.[lang] || f.name?.['ko'] || `file_${i}`;
+                    const fUrl = typeof f.url === 'string' ? f.url : (f.url?.[lang] || f.url?.['ko'] || '');
+                    const urlLangs = typeof f.url === 'object' ? Object.keys(f.url).join(', ') : 'single';
+                    return `<div style="padding:8px 12px; background:#f9f9f9; border-radius:8px; margin-bottom:6px; font-size:0.85rem;">
+                        <div style="font-weight:bold; color:#333; margin-bottom:3px;">📄 ${fName}</div>
+                        <div style="color:#888; font-size:0.8rem;">URL: ${fUrl}</div>
+                        <div style="color:#aaa; font-size:0.75rem;">pwd: ${f.pwd || '없음'} · url 타입: ${urlLangs}</div>
+                    </div>`;
+                }).join('');
+            } else {
+                filesEl.innerHTML = '<span style="color:#aaa;">파일 없음</span>';
+            }
+
+            // Details
+            const detailsEl = document.getElementById('viewerDetails');
+            if (item.details && item.details.length > 0) {
+                detailsEl.innerHTML = item.details.map((d, i) => {
+                    const dImg = d.img?.[lang] || d.img?.['ko'] || '';
+                    const dDesc = d.desc?.[lang] || d.desc?.['ko'] || '';
+                    const imgLangs = d.img ? Object.keys(d.img).join(', ') : '';
+                    const isVideo = dImg.endsWith('.webm');
+                    let mediaHtml = '';
+                    if (dImg) {
+                        const src = `${ASSET_BASE}${dImg}`;
+                        mediaHtml = isVideo
+                            ? `<video src="${src}" style="width:100%; max-width:300px; border-radius:8px;" controls muted></video>`
+                            : `<img src="${src}" style="width:100%; max-width:300px; border-radius:8px;" onerror="this.style.display='none'">`;
+                    }
+                    const linkedBadge = d.linkedCode
+                        ? `<div style="margin-top:6px; font-size:0.75rem; color:#0066cc; background:#f0f7ff; border:1px solid #d6e6f0; padding:3px 8px; border-radius:5px; display:inline-block;">💎 추천 코드: ${d.linkedCode}</div>`
+                        : '';
+                    return `<div style="padding:12px; background:#fafcff; border:1px solid #e8eef5; border-radius:10px; margin-bottom:10px;">
+                        <div style="font-size:0.75rem; color:#aaa; margin-bottom:6px;">#${i} · img: [${imgLangs}]</div>
+                        ${mediaHtml}
+                        <div style="margin-top:8px; font-size:0.85rem; color:#444; white-space:pre-wrap; line-height:1.6;">${dDesc}</div>
+                        ${linkedBadge}
+                    </div>`;
+                }).join('');
+            } else {
+                detailsEl.innerHTML = '<span style="color:#aaa;">상세 이미지 없음</span>';
+            }
+        }
+
+        // ========== 적용 & 내보내기 ==========
+        let isNewItem = false; // 새 아이템 추가 모드
+
+        function startNewItem() {
+            isNewItem = true;
+            editingFromViewer = true;
+            switchTab('create');
+            // confirm 없이 바로 초기화 (새로 만들기는 빈 폼이 목적)
+            document.querySelectorAll('input, textarea').forEach(el => { if (el.id !== 'baseVar') el.value = ''; });
+            document.getElementById('sheetCount').value = '0';
+            document.getElementById('priceType').selectedIndex = 0;
+            document.getElementById('priceValue').value = '0';
+            document.getElementById('priceCurrency').value = 'KRW';
+            document.getElementById('tagTop').selectedIndex = 0;
+            document.getElementById('isNewToggle').checked = false;
+            document.getElementById('thumbLangEn').checked = false;
+            document.getElementById('thumbLangJa').value = 'none';
+            updatePriceUI();
+            document.getElementById('detailContainer').innerHTML = "";
+            document.getElementById('fileContainer').innerHTML = "";
+            addDetail(); addFile();
+            // 마지막에 applyBar 확실히 노출
+            document.getElementById('applyBar').style.display = 'block';
+        }
+
+        function applyToViewer() {
+            const mainCode = document.getElementById('mainCode').value.trim();
+            if (!mainCode) { alert("메인 코드가 비어있습니다."); return; }
+
+            // 폼에서 아이템 데이터 수집
+            const item = buildItemFromForm(mainCode);
+
+            if (isNewItem) {
+                // 새 아이템: 목록에 추가
+                viewerKeys.push(mainCode);
+                viewerIdx = viewerKeys.length - 1;
+            } else {
+                // 기존 아이템 수정
+                const oldKey = viewerKeys[viewerIdx];
+                if (oldKey !== mainCode) {
+                    delete viewerItems[oldKey];
+                    viewerKeys[viewerIdx] = mainCode;
+                }
+            }
+
+            viewerItems[mainCode] = item;
+            modifiedKeys.add(mainCode);
+
+            editingFromViewer = false;
+            isNewItem = false;
+            document.getElementById('applyBar').style.display = 'none';
+
+            // 뷰어로 복귀
+            document.getElementById('viewerContent').style.display = 'block';
+            document.getElementById('btnExportAll').style.display = 'inline-block';
+            switchTab('viewer');
+            renderViewerItem();
+
+            document.getElementById('viewerCount').innerText = `총 ${viewerKeys.length}개 항목 (수정: ${modifiedKeys.size}건)`;
+        }
+
+        function getImgPrefixByBrand(tagTop) {
+            if (tagTop === 'Lumidoll') return 'Lumidolls/';
+            if (tagTop === 'Momolike') return 'Momolike/';
+            return 'armii/'; // 기본값 (Armii)
+        }
+
+        function buildItemFromForm(mainCode) {
+            // viewerImgUrl은 레거시 JS 파일 로드 시에만 설정됨.
+            // Firestore 로드인 경우 brand(tagTop)로부터 prefix 추론
+            const tagTopVal = document.getElementById('tagTop').value;
+            const imgPrefix = viewerImgUrl || getImgPrefixByBrand(tagTopVal);
+            const title = { ko: document.getElementById('title_ko').value, en: document.getElementById('title_en').value, ja: document.getElementById('title_ja').value };
+            const tag = { ko: document.getElementById('tag_ko').value, en: document.getElementById('tag_en').value, ja: document.getElementById('tag_ja').value };
+
+            const thumbImg = { ko: imgPrefix + mainCode + "_thumbNail.webp" };
+            if (document.getElementById('thumbLangEn').checked) thumbImg.en = imgPrefix + mainCode + "_thumbNail_en.webp";
+            const thumbJa = document.getElementById('thumbLangJa').value;
+            if (thumbJa === 'own') thumbImg.ja = imgPrefix + mainCode + "_thumbNail_ja.webp";
+            else if (thumbJa === 'en') thumbImg.ja = imgPrefix + mainCode + "_thumbNail_en.webp";
+
+            const price = { type: document.getElementById('priceType').value };
+            if (price.type !== 'free') {
+                price.value = parseInt(document.getElementById('priceValue').value) || 0;
+                price.currency = document.getElementById('priceCurrency').value.trim() || 'KRW';
+            }
+
+            const details = [];
+            document.querySelectorAll('.detail-item').forEach((el, i) => {
+                const isWebm = el.querySelector('.d-webm-check')?.checked;
+                const useEn = el.querySelector('.d-lang-en-check')?.checked;
+                const jaMode = el.querySelector('.d-lang-ja-select')?.value || 'none';
+                const ext = isWebm ? '.webm' : '.webp';
+                const imgObj = { ko: imgPrefix + mainCode + "_" + i + ext };
+                if (useEn) imgObj.en = imgPrefix + mainCode + "_" + i + "_en" + ext;
+                if (jaMode === 'own') imgObj.ja = imgPrefix + mainCode + "_" + i + "_ja" + ext;
+                else if (jaMode === 'en') imgObj.ja = imgPrefix + mainCode + "_" + i + "_en" + ext;
+                const detailEntry = {
+                    img: imgObj,
+                    desc: { ko: el.querySelector('.d-desc-ko').value, en: el.querySelector('.d-desc-en').value, ja: el.querySelector('.d-desc-ja').value }
+                };
+                const linkedCode = el.querySelector('.d-linked-code')?.value.trim();
+                if (linkedCode) detailEntry.linkedCode = linkedCode;
+                details.push(detailEntry);
+            });
+
+            const files = [];
+            document.querySelectorAll('.file-item').forEach(el => {
+                const radio = el.querySelector('input[type="radio"]:checked');
+                const opt = radio ? radio.value : 'none';
+                let s_ko = "", s_en = "", s_ja = "", s_url = "";
+                if (opt === "color") { s_ko = "_컬러"; s_en = "_color"; s_ja = "_カラー"; s_url = "_color"; }
+                else if (opt === "bw") { s_ko = "_흑백"; s_en = "_grayscale"; s_ja = "_モノクロ"; s_url = "_grayscale"; }
+
+                const t_ko = el.querySelector('.f-title-ko').value || title.ko || mainCode;
+                const t_en = el.querySelector('.f-title-en').value || title.en || mainCode;
+                const t_ja = el.querySelector('.f-title-ja').value || title.ja || mainCode;
+
+                const fUseEn = el.querySelector('.f-lang-en-check')?.checked;
+                const fJaMode = el.querySelector('.f-lang-ja-select')?.value || 'none';
+
+                let urlVal = imgPrefix + mainCode + s_url + ".pdf";
+                if (fUseEn || fJaMode !== 'none') {
+                    urlVal = { ko: imgPrefix + mainCode + s_url + ".pdf" };
+                    if (fUseEn) urlVal.en = imgPrefix + mainCode + s_url + "_en.pdf";
+                    if (fJaMode === 'own') urlVal.ja = imgPrefix + mainCode + s_url + "_ja.pdf";
+                    else if (fJaMode === 'en') urlVal.ja = imgPrefix + mainCode + s_url + "_en.pdf";
+                }
+
+                files.push({
+                    name: { ko: `${mainCode}_${t_ko}${s_ko}.pdf`, en: `${mainCode}_${t_en}${s_en}.pdf`, ja: `${mainCode}_${t_ja}${s_ja}.pdf` },
+                    url: urlVal,
+                    pwd: el.querySelector('.f-pwd').value.trim()
+                });
+            });
+
+            const result = {
+                id: mainCode,
+                tagTop: document.getElementById('tagTop').value,
+                sheetCount: parseInt(document.getElementById('sheetCount').value) || 0,
+                title, tag, img: thumbImg, price, files,
+                youtube: { ko: document.getElementById('yt_ko').value, en: document.getElementById('yt_en').value, ja: document.getElementById('yt_ja').value },
+                materials: { ko: document.getElementById('guide_mat_ko').value, en: document.getElementById('guide_mat_en').value, ja: document.getElementById('guide_mat_ja').value },
+                howTo: { ko: document.getElementById('guide_how_ko').value, en: document.getElementById('guide_how_en').value, ja: document.getElementById('guide_how_ja').value },
+                tips: { ko: document.getElementById('guide_tips_ko').value, en: document.getElementById('guide_tips_en').value, ja: document.getElementById('guide_tips_ja').value },
+                details
+            };
+            if (document.getElementById('isNewToggle').checked) result.isNew = true;
+            return result;
+        }
+
+        function exportAll() {
+            if (viewerKeys.length === 0) return;
+
+            const result = {};
+            viewerKeys.forEach(key => { result[key] = viewerItems[key]; });
+
+            const jsonStr = JSON.stringify(result, null, 4);
+            const now = new Date();
+            const dateStr = `${now.getFullYear()}${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}`;
+            const fileName = `content_export_${dateStr}.json`;
+
+            const blob = new Blob([jsonStr], { type: 'application/json' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = fileName;
+            link.click();
+            URL.revokeObjectURL(link.href);
+        }
+
+        // ========== 뷰어 → 편집 로드 ==========
+        function loadToEditor() {
+            if (viewerKeys.length === 0) return;
+            const key = viewerKeys[viewerIdx];
+            const item = viewerItems[key];
+            editingFromViewer = true;
+            document.getElementById('applyBar').style.display = 'block';
+
+            // 기본 정보
+            document.getElementById('mainCode').value = item.id || '';
+            document.getElementById('title_ko').value = item.title?.ko || '';
+            document.getElementById('title_en').value = item.title?.en || '';
+            document.getElementById('title_ja').value = item.title?.ja || '';
+            document.getElementById('tag_ko').value = item.tag?.ko || '';
+            document.getElementById('tag_en').value = item.tag?.en || '';
+            document.getElementById('tag_ja').value = item.tag?.ja || '';
+            document.getElementById('sheetCount').value = item.sheetCount || 0;
+            document.getElementById('isNewToggle').checked = !!item.isNew;
+
+            // 브랜드
+            const tagTopSel = document.getElementById('tagTop');
+            for (let i = 0; i < tagTopSel.options.length; i++) {
+                if (tagTopSel.options[i].value === item.tagTop) { tagTopSel.selectedIndex = i; break; }
+            }
+
+            // 가격
+            const price = item.price || { type: 'free' };
+            document.getElementById('priceType').value = price.type || 'free';
+            document.getElementById('priceValue').value = price.value || 0;
+            document.getElementById('priceCurrency').value = price.currency || 'KRW';
+            updatePriceUI();
+
+            // 유튜브
+            document.getElementById('yt_ko').value = item.youtube?.ko || '';
+            document.getElementById('yt_en').value = item.youtube?.en || '';
+            document.getElementById('yt_ja').value = item.youtube?.ja || '';
+
+            // 가이드
+            document.getElementById('guide_mat_ko').value = item.materials?.ko || '';
+            document.getElementById('guide_mat_en').value = item.materials?.en || '';
+            document.getElementById('guide_mat_ja').value = item.materials?.ja || '';
+            document.getElementById('guide_how_ko').value = item.howTo?.ko || '';
+            document.getElementById('guide_how_en').value = item.howTo?.en || '';
+            document.getElementById('guide_how_ja').value = item.howTo?.ja || '';
+            document.getElementById('guide_tips_ko').value = item.tips?.ko || '';
+            document.getElementById('guide_tips_en').value = item.tips?.en || '';
+            document.getElementById('guide_tips_ja').value = item.tips?.ja || '';
+
+            // 썸네일 다국어
+            document.getElementById('thumbLangEn').checked = !!item.img?.en;
+            const thumbJaSel = document.getElementById('thumbLangJa');
+            if (item.img?.ja && item.img?.en && item.img.ja === item.img.en) {
+                thumbJaSel.value = 'en';
+            } else if (item.img?.ja) {
+                thumbJaSel.value = 'own';
+            } else {
+                thumbJaSel.value = 'none';
+            }
+
+            // 상세 이미지
+            const detailContainer = document.getElementById('detailContainer');
+            detailContainer.innerHTML = '';
+            if (item.details && item.details.length > 0) {
+                item.details.forEach((d, i) => {
+                    addDetail();
+                    const items = detailContainer.querySelectorAll('.detail-item');
+                    const el = items[items.length - 1];
+                    el.querySelector('.d-desc-ko').value = d.desc?.ko || '';
+                    el.querySelector('.d-desc-en').value = d.desc?.en || '';
+                    el.querySelector('.d-desc-ja').value = d.desc?.ja || '';
+                    const linkedInput = el.querySelector('.d-linked-code');
+                    if (linkedInput) linkedInput.value = d.linkedCode || '';
+
+                    // WebM 체크
+                    const imgKo = d.img?.ko || '';
+                    if (imgKo.endsWith('.webm')) el.querySelector('.d-webm-check').checked = true;
+
+                    // 이미지 다국어
+                    el.querySelector('.d-lang-en-check').checked = !!d.img?.en;
+                    const jaSel = el.querySelector('.d-lang-ja-select');
+                    if (d.img?.ja && d.img?.en && d.img.ja === d.img.en) {
+                        jaSel.value = 'en';
+                    } else if (d.img?.ja) {
+                        jaSel.value = 'own';
+                    } else {
+                        jaSel.value = 'none';
+                    }
+                });
+            } else {
+                addDetail();
+            }
+
+            // 파일
+            const fileContainer = document.getElementById('fileContainer');
+            fileContainer.innerHTML = '';
+            if (item.files && item.files.length > 0) {
+                item.files.forEach(f => {
+                    addFile();
+                    const items = fileContainer.querySelectorAll('.file-item');
+                    const el = items[items.length - 1];
+                    el.querySelector('.f-title-ko').value = f.name?.ko?.replace(/^[^_]+_/, '').replace(/_[^.]+\.pdf$/, '').replace(/\.pdf$/, '') || '';
+                    el.querySelector('.f-title-en').value = f.name?.en?.replace(/^[^_]+_/, '').replace(/_[^.]+\.pdf$/, '').replace(/\.pdf$/, '') || '';
+                    el.querySelector('.f-title-ja').value = f.name?.ja?.replace(/^[^_]+_/, '').replace(/_[^.]+\.pdf$/, '').replace(/\.pdf$/, '') || '';
+                    el.querySelector('.f-pwd').value = f.pwd || '';
+
+                    // 컬러/흑백 라디오
+                    const url = typeof f.url === 'string' ? f.url : (f.url?.ko || '');
+                    if (url.includes('_color')) {
+                        el.querySelector('input[value="color"]').checked = true;
+                    } else if (url.includes('_grayscale')) {
+                        el.querySelector('input[value="bw"]').checked = true;
+                    }
+
+                    // PDF 다국어
+                    const fUrl = f.url;
+                    if (typeof fUrl === 'object') {
+                        el.querySelector('.f-lang-en-check').checked = !!fUrl.en;
+                        const fjSel = el.querySelector('.f-lang-ja-select');
+                        if (fUrl.ja && fUrl.en && fUrl.ja === fUrl.en) {
+                            fjSel.value = 'en';
+                        } else if (fUrl.ja) {
+                            fjSel.value = 'own';
+                        }
+                    }
+                });
+            } else {
+                addFile();
+            }
+
+            // 탭 전환
+            switchTab('create');
+        }
+
+        // ============================================
+        // ☁️ Firestore 연동
+        // ============================================
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCXMgnGNre88yJaiZKztllyw5C32CpT5sY",
+            authDomain: "armii-a84c1.firebaseapp.com",
+            projectId: "armii-a84c1",
+            storageBucket: "armii-a84c1.firebasestorage.app",
+            messagingSenderId: "702609400820",
+            appId: "1:702609400820:web:2743d1c316e2b513f0cfa1"
+        };
+
+        let fsDb = null;
+        let fsAuth = null;
+        let currentAdmin = null;
+        let isAdmin = false;
+
+        try {
+            if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+            fsDb = firebase.firestore();
+            fsAuth = firebase.auth();
+
+            fsAuth.onAuthStateChanged(async (user) => {
+                const authStatus = document.getElementById('authStatus');
+                const btnLogin = document.getElementById('btnLogin');
+                const btnLogout = document.getElementById('btnLogout');
+
+                if (user) {
+                    currentAdmin = user;
+                    // 관리자 권한 체크
+                    try {
+                        const adminDoc = await fsDb.collection('admins').doc(user.uid).get();
+                        isAdmin = adminDoc.exists;
+                    } catch (e) {
+                        isAdmin = false;
+                    }
+
+                    if (isAdmin) {
+                        authStatus.innerHTML = `✅ <strong>${user.displayName || user.email}</strong> (관리자)`;
+                        authStatus.style.color = '#28a745';
+                    } else {
+                        authStatus.innerHTML = `⚠️ <strong>${user.email}</strong> — 관리자 권한 없음 (admins 컬렉션에 UID 등록 필요: <code style="background:#eee; padding:2px 6px;">${user.uid}</code>)`;
+                        authStatus.style.color = '#dc3545';
+                    }
+
+                    btnLogin.style.display = 'none';
+                    btnLogout.style.display = 'inline-block';
+                } else {
+                    currentAdmin = null;
+                    isAdmin = false;
+                    authStatus.innerHTML = '🔒 로그인 필요';
+                    authStatus.style.color = '#555';
+                    btnLogin.style.display = 'inline-block';
+                    btnLogout.style.display = 'none';
+                }
+            });
+        } catch (e) {
+            console.error('Firebase 초기화 오류:', e);
+            alert('Firebase 초기화 실패. 콘솔 확인하세요.');
+        }
+
+        async function adminLogin() {
+            const provider = new firebase.auth.GoogleAuthProvider();
+            try {
+                await fsAuth.signInWithPopup(provider);
+            } catch (e) {
+                alert('로그인 실패: ' + e.message);
+            }
+        }
+
+        async function adminLogout() {
+            await fsAuth.signOut();
+            // 로드된 데이터도 초기화
+            viewerItems = {};
+            viewerKeys = [];
+            modifiedKeys.clear();
+            document.getElementById('viewerContent').style.display = 'none';
+            document.getElementById('viewerCount').innerText = '로그인 후 Firestore 로드 버튼을 누르세요';
+            document.getElementById('btnSaveFirestore').style.display = 'none';
+        }
+
+        // Firestore에서 전체 콘텐츠 로드
+        async function loadFromFirestore() {
+            if (!isAdmin) {
+                alert('관리자 권한이 필요합니다. Google 로그인 후 admins 컬렉션에 UID가 등록되어 있어야 합니다.');
+                return;
+            }
+
+            const btn = document.getElementById('btnLoadFirestore');
+            btn.disabled = true;
+            btn.innerText = '☁️ 로딩 중...';
+
+            try {
+                const snapshot = await fsDb.collection('content_items').get();
+                const allItems = {};
+                snapshot.forEach(doc => {
+                    allItems[doc.id] = doc.data();
+                });
+
+                // 브랜드 필터 적용
+                applyBrandFilterInternal(allItems);
+
+                document.getElementById('viewerContent').style.display = 'block';
+                document.getElementById('btnSaveFirestore').style.display = 'inline-block';
+
+                if (viewerKeys.length > 0) renderViewerItem();
+
+                alert(`☁️ ${Object.keys(allItems).length}개 아이템 로드 완료`);
+            } catch (e) {
+                console.error(e);
+                alert('Firestore 로드 실패: ' + e.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerText = '☁️ Firestore 로드';
+            }
+        }
+
+        // 모든 아이템을 보관하고, 브랜드 필터로 뷰어 키만 변경
+        let allLoadedItems = {};
+
+        function applyBrandFilterInternal(items) {
+            allLoadedItems = items || allLoadedItems;
+            const filter = document.getElementById('brandFilter').value;
+            viewerItems = {};
+            Object.keys(allLoadedItems).forEach(id => {
+                const item = allLoadedItems[id];
+                if (filter === 'all' || item.brand === filter) {
+                    viewerItems[id] = item;
+                }
+            });
+            viewerKeys = Object.keys(viewerItems);
+            viewerIdx = 0;
+            modifiedKeys.clear();
+            document.getElementById('viewerCount').innerText = `☁️ 총 ${viewerKeys.length}개 항목`;
+        }
+
+        function applyBrandFilter() {
+            if (Object.keys(allLoadedItems).length === 0) return;
+            applyBrandFilterInternal();
+            if (viewerKeys.length > 0) {
+                document.getElementById('viewerContent').style.display = 'block';
+                renderViewerItem();
+            } else {
+                document.getElementById('viewerContent').style.display = 'none';
+            }
+        }
+
+        // 수정된 아이템만 Firestore에 저장
+        async function saveToFirestore() {
+            if (!isAdmin) {
+                alert('관리자 권한이 필요합니다.');
+                return;
+            }
+            if (modifiedKeys.size === 0) {
+                alert('변경된 아이템이 없습니다.');
+                return;
+            }
+            if (!confirm(`${modifiedKeys.size}개 아이템을 Firestore에 저장하시겠습니까?`)) return;
+
+            const btn = document.getElementById('btnSaveFirestore');
+            btn.disabled = true;
+            btn.innerText = '☁️ 저장 중...';
+
+            try {
+                const batch = fsDb.batch();
+                const now = firebase.firestore.FieldValue.serverTimestamp();
+
+                for (const id of modifiedKeys) {
+                    const item = viewerItems[id];
+                    if (!item) continue;
+
+                    // brand 자동 판별
+                    const brand = detectBrandFromId(id);
+
+                    const payload = {
+                        ...item,
+                        brand,
+                        updatedAt: now
+                    };
+                    // isNew가 빠진 상태로 저장하려면 merge 모드에서 명시 삭제 필요
+                    if (!('isNew' in item)) {
+                        payload.isNew = firebase.firestore.FieldValue.delete();
+                    }
+
+                    const docRef = fsDb.collection('content_items').doc(id);
+                    batch.set(docRef, payload, { merge: true });
+
+                    // allLoadedItems 동기화
+                    allLoadedItems[id] = { ...item, brand };
+                }
+
+                await batch.commit();
+
+                // 메타데이터 업데이트
+                await fsDb.collection('content_meta').doc('snapshot').set({
+                    version: Date.now(),
+                    count: Object.keys(allLoadedItems).length,
+                    updatedAt: now
+                }, { merge: true });
+
+                modifiedKeys.clear();
+                document.getElementById('viewerCount').innerText = `☁️ 총 ${viewerKeys.length}개 항목`;
+                alert('☁️ 저장 완료');
+            } catch (e) {
+                console.error(e);
+                alert('저장 실패: ' + e.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerText = '☁️ Firestore 저장';
+            }
+        }
+
+        function detectBrandFromId(id) {
+            if (id.startsWith('AC')) return 'armii';
+            if (id.startsWith('LD')) return 'lumi';
+            if (id.startsWith('MD')) return 'momo';
+            return 'armii';
+        }
+
+        // 현재 아이템 삭제
+        async function deleteCurrentItem() {
+            if (!isAdmin) {
+                alert('관리자 권한이 필요합니다.');
+                return;
+            }
+            if (viewerKeys.length === 0) return;
+
+            const key = viewerKeys[viewerIdx];
+            if (!confirm(`정말로 ${key}를 삭제하시겠습니까?\n(Firestore에서 즉시 삭제됩니다)`)) return;
+
+            try {
+                await fsDb.collection('content_items').doc(key).delete();
+
+                // content_meta version 갱신 (클라이언트 캐시 무효화)
+                await fsDb.collection('content_meta').doc('snapshot').set({
+                    version: Date.now(),
+                    count: Object.keys(allLoadedItems).length - 1,
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                }, { merge: true });
+
+                // 로컬 상태 업데이트
+                delete viewerItems[key];
+                delete allLoadedItems[key];
+                viewerKeys.splice(viewerIdx, 1);
+                modifiedKeys.delete(key);
+
+                if (viewerKeys.length === 0) {
+                    document.getElementById('viewerContent').style.display = 'none';
+                    document.getElementById('viewerCount').innerText = '☁️ 총 0개 항목';
+                } else {
+                    if (viewerIdx >= viewerKeys.length) viewerIdx = viewerKeys.length - 1;
+                    renderViewerItem();
+                    document.getElementById('viewerCount').innerText = `☁️ 총 ${viewerKeys.length}개 항목`;
+                }
+
+                alert(`🗑️ ${key} 삭제 완료`);
+            } catch (e) {
+                console.error(e);
+                alert('삭제 실패: ' + e.message);
+            }
+        }
+    </script>
+
+</body>
+
+</html>

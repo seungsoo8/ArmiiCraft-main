@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/png" sizes="16x16" href="./src/assets/favicon-16x16.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="./src/assets/favicon-32x32.png">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="AI로 나만의 페이퍼돌을 생성해보세요. 스타일과 키워드를 선택하면 AI가 세상에 하나뿐인 캐릭터를 만들어줍니다.">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="AI 페이퍼돌 만들기 - 아르미 공작소">
+    <meta property="og:description" content="AI로 나만의 페이퍼돌을 생성해보세요. 스타일과 키워드를 선택하면 AI가 세상에 하나뿐인 캐릭터를 만들어줍니다.">
+    <meta property="og:image" content="https://assets.armiicraft.com/armii/og-image.webp">
+    <meta property="og:url" content="https://www.armiicraft.com/doll_generate.html">
+    <meta property="og:site_name" content="Armii Craft">
+    <meta name="twitter:card" content="summary_large_image">
+    <title>AI 페이퍼돌 만들기 - 아르미 공작소</title>
+    <link rel="canonical" href="https://www.armiicraft.com/doll_generate.html">
+    <link rel="stylesheet" href="./css/common.css">
+    <link rel="stylesheet" href="./css/generate.css">
+    <link rel="preconnect" href="https://assets.armiicraft.com">
+    <link rel="dns-prefetch" href="https://assets.armiicraft.com">
+    <link rel="preconnect" href="https://securetoken.googleapis.com" crossorigin>
+    <link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin>
+    <link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin>
+    <link rel="preconnect" href="https://securepubads.g.doubleclick.net" crossorigin>
+</head>
+
+<body>
+    <div class="container">
+        <div class="top-bar">
+            <button class="btn-back" id="btnBack">⬅ 뒤로가기</button>
+        </div>
+
+        <h1 class="page-title">✨ AI 페이퍼돌 만들기</h1>
+        <p class="page-desc" data-i18n="dollGenerateDesc">원하는 캐릭터를 자유롭게 설명해주세요!</p>
+
+        <!-- SEO/애드센스를 위한 정적 설명 섹션 -->
+        <section class="seo-static-content" style="max-width: 800px; margin: 20px auto; padding: 20px; background: #fff; border-radius: 15px; line-height: 1.6; color: #666; font-size: 0.95rem; border: 1px solid #eee;">
+            <p>'AI 페이퍼돌 만들기'는 최신 생성형 AI 기술(AWS Bedrock SDXL)을 활용하여 상상 속의 캐릭터를 종이 인형 도안으로 변환해주는 혁신적인 도구입니다. 
+            '공주풍', '판타지', '한복' 등 원하는 스타일을 선택하고 머리 모양이나 의상을 설명하기만 하면 AI가 독창적인 페이퍼돌 이미지를 생성합니다. 
+            단순한 놀이를 넘어 인공지능과 창작이 만나는 특별한 경험을 아르미 공작소에서 시작해보세요!</p>
+        </section>
+
+        <div class="aws-badge">
+            <span class="badge-pill">⚡ Powered by AWS Bedrock</span>
+            <span class="badge-pill-outline">Stable Diffusion XL</span>
+        </div>
+
+        <!-- 1. 스타일 선택 -->
+        <div class="input-card">
+            <div class="input-card-title">🎨 스타일 선택</div>
+            <div class="style-grid">
+                <div class="style-card active">
+                    <div class="style-icon">👸</div>
+                    <div class="style-name">공주풍</div>
+                </div>
+                <div class="style-card">
+                    <div class="style-icon">🧚</div>
+                    <div class="style-name">판타지</div>
+                </div>
+                <div class="style-card">
+                    <div class="style-icon">🎒</div>
+                    <div class="style-name">일상/캐주얼</div>
+                </div>
+                <div class="style-card">
+                    <div class="style-icon">🥻</div>
+                    <div class="style-name">한복/전통</div>
+                </div>
+                <div class="style-card">
+                    <div class="style-icon">🌸</div>
+                    <div class="style-name">봄/자연</div>
+                </div>
+                <div class="style-card">
+                    <div class="style-icon">❄️</div>
+                    <div class="style-name">겨울/설원</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. 빠른 태그 -->
+        <div class="input-card">
+            <div class="input-card-title">🏷️ 빠른 태그 (여러 개 선택 가능)</div>
+            <div class="tag-grid">
+                <span class="tag-chip">긴 생머리</span>
+                <span class="tag-chip">단발머리</span>
+                <span class="tag-chip">웨이브 헤어</span>
+                <span class="tag-chip">양갈래</span>
+                <span class="tag-chip">분홍색 드레스</span>
+                <span class="tag-chip">파란 원피스</span>
+                <span class="tag-chip">왕관 액세서리</span>
+                <span class="tag-chip">꽃 장식</span>
+                <span class="tag-chip">리본</span>
+                <span class="tag-chip">귀여운 눈</span>
+                <span class="tag-chip">큰 눈망울</span>
+                <span class="tag-chip">발랄한 표정</span>
+            </div>
+        </div>
+
+        <!-- 3. 자유 입력 -->
+        <div class="input-card">
+            <div class="input-card-title">✏️ 자유롭게 설명해주세요</div>
+            <textarea id="promptInput" class="prompt-area"
+                placeholder="예) 눈이 크고 귀여운 공주님이에요. 분홍색 드레스를 입고 머리에 왕관을 쓰고 있어요. 긴 금발 생머리에 리본 장식도 달려있어요!"></textarea>
+            <div class="prompt-hint" id="charCount">0 / 200자</div>
+        </div>
+
+        <!-- 생성 버튼 -->
+        <button class="btn-generate" id="btnGenerate">
+            🪄 AI로 페이퍼돌 만들기!
+        </button>
+
+        <!-- 결과 영역 -->
+        <div class="result-area">
+            <div class="result-header">
+                <span class="result-title">🖼️ 생성 결과</span>
+                <span class="result-status" id="resultStatus">대기 중...</span>
+            </div>
+            <div class="result-img-wrap" id="resultImgWrap">
+                <div class="empty-state" id="emptyState">
+                    <span class="empty-state-icon">🎨</span>
+                    <span class="empty-state-text">캐릭터를 설명하고<br>생성 버튼을 눌러보세요!</span>
+                </div>
+                <div class="loading-state" id="loadingState">
+                    <div class="spinner"></div>
+                    <div class="loading-text">AI가 열심히 그리고 있어요...</div>
+                    <div class="loading-steps">
+                        <div class="step" id="step1">
+                            <div class="step-dot"></div>프롬프트 분석 중
+                        </div>
+                        <div class="step" id="step2">
+                            <div class="step-dot"></div>스타일 적용 중
+                        </div>
+                        <div class="step" id="step3">
+                            <div class="step-dot"></div>이미지 생성 중
+                        </div>
+                        <div class="step" id="step4">
+                            <div class="step-dot"></div>마무리 중
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="result-actions" id="resultActions" style="display:none;">
+                <button class="btn-regen" id="btnRegen">🔄 다시 생성</button>
+                <button class="btn-upload-comm" id="btnUploadComm">📤 커뮤니티 투표에 올리기</button>
+            </div>
+        </div>
+
+        <div class="info-banner">
+            <span class="info-banner-icon">💡</span>
+            <span class="info-banner-text">
+                마음에 드는 결과물을 커뮤니티에 올리면 <b>매주 투표</b>를 통해 선정된 작품을 아르미 공작소 디자이너가 직접 <b>정식 도안으로 제작</b>해드려요! 🎨
+            </span>
+        </div>
+    </div>
+
+    <!-- 업로드 모달 -->
+    <div class="modal-overlay" id="uploadModal">
+        <div class="modal-box">
+            <div class="modal-icon">📤</div>
+            <div class="modal-title">커뮤니티에 올리기</div>
+            <div class="modal-desc">내 작품을 투표 커뮤니티에 올려보세요!<br>선정되면 정식 도안이 될 수 있어요 🌟</div>
+            <textarea class="modal-textarea" placeholder="내 캐릭터 소개 (선택)"></textarea>
+            <button class="btn-base btn-md btn-primary" id="btnSubmitUpload" style="margin-bottom:10px;">올리기 🚀</button>
+            <button class="btn-base btn-md btn-secondary" id="btnCancelUpload">취소</button>
+        </div>
+    </div>
+
+    <div id="toast"></div>
+
+    <script>
+        const promptInput = document.getElementById('promptInput');
+        promptInput.addEventListener('input', () => {
+            const len = promptInput.value.length;
+            document.getElementById('charCount').textContent = `${len} / 200자`;
+            if (len > 200) promptInput.value = promptInput.value.slice(0, 200);
+        });
+
+        function selectStyle(el) {
+            document.querySelectorAll('.style-card').forEach(c => c.classList.remove('active'));
+            el.classList.add('active');
+        }
+
+        function toggleTag(el) { el.classList.toggle('active'); }
+
+        let isGenerating = false;
+
+        function startGenerate() {
+            if (isGenerating) return;
+
+            const activeStyle = document.querySelector('.style-card.active .style-name')?.textContent;
+            const activeTags = [...document.querySelectorAll('.tag-chip.active')].map(t => t.textContent);
+
+            document.getElementById('emptyState').style.display = 'none';
+            document.getElementById('resultActions').style.display = 'none';
+
+            // 이전 플레이스홀더 제거
+            const old = document.querySelector('.result-placeholder');
+            if (old) old.remove();
+
+            const loadingState = document.getElementById('loadingState');
+            loadingState.classList.add('show');
+            document.getElementById('resultStatus').textContent = '생성 중...';
+
+            isGenerating = true;
+            const btn = document.getElementById('btnGenerate');
+            btn.disabled = true;
+
+            const steps = ['step1', 'step2', 'step3', 'step4'];
+            const delays = [500, 1300, 2200, 3200];
+
+            steps.forEach((id, i) => {
+                setTimeout(() => {
+                    if (i > 0) {
+                        document.getElementById(steps[i - 1]).classList.remove('active');
+                        document.getElementById(steps[i - 1]).classList.add('done');
+                    }
+                    document.getElementById(id).classList.add('active');
+                }, delays[i]);
+            });
+
+            setTimeout(() => {
+                document.getElementById(steps[steps.length - 1]).classList.remove('active');
+                document.getElementById(steps[steps.length - 1]).classList.add('done');
+                loadingState.classList.remove('show');
+                document.getElementById('resultStatus').textContent = '✅ 생성 완료!';
+
+                // 결과 플레이스홀더
+                const wrap = document.getElementById('resultImgWrap');
+                const placeholder = document.createElement('div');
+                placeholder.className = 'result-placeholder';
+                placeholder.innerHTML = `
+                <div class="result-placeholder-emoji">🎀</div>
+                <div class="result-placeholder-title">${activeStyle || '귀여운'} 페이퍼돌</div>
+                <div class="result-placeholder-tags">
+                    ${activeTags.length > 0 ? activeTags.slice(0, 3).join(', ') : '나만의 캐릭터'}<br>
+                    <span style="color:var(--primary-pink); font-size:0.75rem;">실제 서비스에서는 AI 생성 이미지가 표시돼요</span>
+                </div>
+                <div class="bedrock-badge">AWS Bedrock SDXL 생성 예정</div>
+            `;
+                wrap.insertBefore(placeholder, loadingState);
+
+                document.getElementById('resultActions').style.display = 'flex';
+                isGenerating = false;
+                btn.disabled = false;
+
+                steps.forEach(id => {
+                    document.getElementById(id).classList.remove('active', 'done');
+                });
+            }, 4400);
+        }
+
+        function openUploadModal() {
+            document.getElementById('uploadModal').classList.add('show');
+        }
+        function closeUploadModal() {
+            document.getElementById('uploadModal').classList.remove('show');
+        }
+        function submitUpload() {
+            closeUploadModal();
+            showToast('🚧 투표 서비스 준비 중이에요! 곧 오픈해요 🌟');
+        }
+
+        let toastTimer;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.style.display = 'block';
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => { toast.style.display = 'none'; }, 2800);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Back button
+            document.getElementById('btnBack').addEventListener('click', () => history.back());
+
+            // Style cards - event delegation
+            document.querySelector('.style-grid').addEventListener('click', (e) => {
+                const card = e.target.closest('.style-card');
+                if (card) selectStyle(card);
+            });
+
+            // Tag chips - event delegation
+            document.querySelector('.tag-grid').addEventListener('click', (e) => {
+                const chip = e.target.closest('.tag-chip');
+                if (chip) toggleTag(chip);
+            });
+
+            // Generate button
+            document.getElementById('btnGenerate').addEventListener('click', startGenerate);
+
+            // Regenerate button
+            document.getElementById('btnRegen').addEventListener('click', startGenerate);
+
+            // Upload to community button
+            document.getElementById('btnUploadComm').addEventListener('click', openUploadModal);
+
+            // Submit upload button
+            document.getElementById('btnSubmitUpload').addEventListener('click', submitUpload);
+
+            // Cancel upload button
+            document.getElementById('btnCancelUpload').addEventListener('click', closeUploadModal);
+        });
+    </script>
+</body>
+
+</html>

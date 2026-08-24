@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/png" sizes="16x16" href="./src/assets/favicon-16x16.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="./src/assets/favicon-32x32.png">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="마음에 드는 페이퍼돌에 투표해주세요! 매주 선정된 작품은 아르미 디자이너가 정식 도안으로 제작합니다.">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="이번 주 투표 - 아르미 공작소">
+    <meta property="og:description" content="마음에 드는 페이퍼돌에 투표해주세요! 매주 선정된 작품은 아르미 디자이너가 정식 도안으로 제작합니다.">
+    <meta property="og:image" content="https://assets.armiicraft.com/armii/og-image.webp">
+    <meta property="og:url" content="https://www.armiicraft.com/doll_vote.html">
+    <meta property="og:site_name" content="Armii Craft">
+    <meta name="twitter:card" content="summary_large_image">
+    <title>이번 주 투표 - 아르미 공작소</title>
+    <link rel="canonical" href="https://www.armiicraft.com/doll_vote.html">
+    <link rel="stylesheet" href="./css/common.css">
+    <link rel="stylesheet" href="./css/vote.css">
+    <link rel="preconnect" href="https://assets.armiicraft.com">
+    <link rel="dns-prefetch" href="https://assets.armiicraft.com">
+    <link rel="preconnect" href="https://securetoken.googleapis.com" crossorigin>
+    <link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin>
+    <link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin>
+    <link rel="preconnect" href="https://securepubads.g.doubleclick.net" crossorigin>
+</head>
+
+<body>
+    <div class="container">
+        <div class="top-bar">
+            <button class="btn-back" id="btnBack">⬅ 뒤로가기</button>
+        </div>
+
+        <div class="vote-header">
+            <h1 class="page-title">🗳️ 이번 주 투표</h1>
+            <p class="page-desc" data-i18n="dollVoteDesc">마음에 드는 페이퍼돌에 투표해주세요!<br>선정작은 디자이너가 정식 도안으로 제작해요 🎨</p>
+        </div>
+
+        <!-- SEO/애드센스를 위한 정적 설명 섹션 -->
+        <section class="seo-static-content" style="max-width: 800px; margin: 0 auto 20px; padding: 20px; background: #fff; border-radius: 15px; line-height: 1.6; color: #666; font-size: 0.95rem; border: 1px solid #eee;">
+            <p>아르미 공작소 커뮤니티 투표(Doll Vote) 공간입니다. 사용자들이 직접 AI나 코스튬 도구로 제작한 창의적인 페이퍼돌 작품들을 감상하고, 가장 마음에 드는 작품에 소중한 한 표를 행사해주세요. 
+            매주 가장 많은 표를 얻은 인기 작품은 아르미 공작소의 전문 디자이너가 직접 정식 고퀄리티 도안으로 재탄생시켜 드립니다. 여러분의 참여로 새로운 종이 보물 상자를 채워주세요!</p>
+        </section>
+
+        <!-- 마감 타이머 -->
+        <div class="timer-bar">
+            <span class="timer-label">⏰ 마감까지</span>
+            <div class="timer-display">
+                <span class="timer-unit" id="timerD">03</span>
+                <span class="timer-colon">:</span>
+                <span class="timer-unit" id="timerH">14</span>
+                <span class="timer-colon">:</span>
+                <span class="timer-unit" id="timerM">27</span>
+                <span class="timer-colon">:</span>
+                <span class="timer-unit" id="timerS">09</span>
+            </div>
+            <div class="timer-progress-wrap">
+                <div class="timer-progress-bar" id="timerProgress"></div>
+            </div>
+        </div>
+
+        <!-- 내 투표 현황 -->
+        <div class="my-vote-bar">
+            <span class="my-vote-text">내 투표 현황</span>
+            <span class="my-vote-count" id="myVoteStatus">아직 투표하지 않았어요 🗳️</span>
+        </div>
+
+        <!-- 탭 -->
+        <div class="tab-row">
+            <button class="tab-btn active" data-tab="vote">🗳️ 투표하기</button>
+            <button class="tab-btn" data-tab="history">🏆 지난 선정작</button>
+        </div>
+
+        <!-- 공지 -->
+        <div class="notice-banner">
+            <span>📢</span>
+            <span>매주 <b>일요일 밤 12시</b>에 마감되고, 가장 많은 투표를 받은 작품이 선정돼요!</span>
+        </div>
+
+        <!-- 투표 섹션 -->
+        <div id="voteSection">
+            <div class="vote-grid" id="voteGrid"></div>
+        </div>
+
+        <!-- 지난 선정작 섹션 -->
+        <div id="historySection" style="display:none;">
+            <div class="winner-section">
+                <div class="section-title">🏆 역대 선정작</div>
+                <div class="winner-list" id="winnerList"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast"></div>
+
+    <script>
+        const dummyVotes = [
+            { id: 1, emoji: '👸', desc: '핑크 드레스 공주님', author: 'armii_user_1', votes: 142, isNew: true },
+            { id: 2, emoji: '🧚', desc: '숲속 요정 캐릭터', author: 'paperdoll_fan', votes: 98, isNew: true },
+            { id: 3, emoji: '🥻', desc: '봄 한복 소녀', author: 'korea_craft', votes: 87 },
+            { id: 4, emoji: '❄️', desc: '겨울 눈의 여왕', author: 'winter_lover', votes: 76 },
+            { id: 5, emoji: '🌸', desc: '벚꽃 발레리나', author: 'ballet_girl', votes: 65 },
+            { id: 6, emoji: '🌙', desc: '별빛 마법사', author: 'star_magic', votes: 54 },
+        ];
+
+        const dummyWinners = [
+            { week: '2026년 9주차', emoji: '🌸', title: '벚꽃 페어리 페이퍼돌', votes: 234 },
+            { week: '2026년 8주차', emoji: '❄️', title: '눈의 여왕 클래식', votes: 198 },
+            { week: '2026년 7주차', emoji: '👸', title: '드림 프린세스', votes: 176 },
+            { week: '2026년 6주차', emoji: '🥻', title: '설빔 한복 소녀', votes: 155 },
+        ];
+
+        let myVotedId = null;
+
+        function renderVotes() {
+            const grid = document.getElementById('voteGrid');
+            grid.innerHTML = '';
+            const sorted = [...dummyVotes].sort((a, b) => b.votes - a.votes);
+
+            sorted.forEach((item, idx) => {
+                const rankClass = idx === 0 ? 'gold' : idx === 1 ? 'silver' : idx === 2 ? 'bronze' : '';
+                const rankText = idx === 0 ? '🥇 1위' : idx === 1 ? '🥈 2위' : idx === 2 ? '🥉 3위' : `${idx + 1}위`;
+                const isVoted = myVotedId === item.id;
+
+                const card = document.createElement('div');
+                card.className = `vote-card${isVoted ? ' voted' : ''}`;
+                card.innerHTML = `
+                <span class="rank-badge ${rankClass}">${rankText}</span>
+                ${item.isNew ? '<span class="vote-new-badge">NEW</span>' : ''}
+                <div class="card-thumb">
+                    <span>${item.emoji}</span>
+                    <div class="vote-overlay"><div class="vote-check">✓</div></div>
+                </div>
+                <div class="card-info">
+                    <div class="card-author">@${item.author}</div>
+                    <div class="card-desc">${item.desc}</div>
+                    <div class="vote-btn-row">
+                        <button class="btn-vote" onclick="vote(${item.id}, event)">
+                            ${isVoted ? '✓ 투표함' : '♥ 투표'}
+                        </button>
+                        <span class="vote-count">${item.votes}</span>
+                    </div>
+                </div>
+            `;
+                grid.appendChild(card);
+            });
+        }
+
+        function vote(id, e) {
+            e.stopPropagation();
+            const item = dummyVotes.find(v => v.id === id);
+            if (!item) return;
+
+            if (myVotedId === id) {
+                myVotedId = null;
+                item.votes--;
+                showToast('투표를 취소했어요');
+                document.getElementById('myVoteStatus').textContent = '아직 투표하지 않았어요 🗳️';
+            } else {
+                if (myVotedId !== null) {
+                    const prev = dummyVotes.find(v => v.id === myVotedId);
+                    if (prev) prev.votes--;
+                }
+                myVotedId = id;
+                item.votes++;
+                showToast(`💕 "${item.desc}"에 투표했어요!`);
+                document.getElementById('myVoteStatus').textContent = `"${item.desc}" 에 투표 완료! 💕`;
+            }
+            renderVotes();
+        }
+
+        function renderWinners() {
+            const list = document.getElementById('winnerList');
+            list.innerHTML = '';
+            dummyWinners.forEach(w => {
+                list.innerHTML += `
+                <div class="winner-item">
+                    <div class="winner-thumb">${w.emoji}</div>
+                    <div class="winner-info">
+                        <div class="winner-week">🏆 ${w.week} 선정작</div>
+                        <div class="winner-title">${w.title}</div>
+                        <div class="winner-votes">총 ${w.votes}표 · 디자이너 후터치 완료</div>
+                    </div>
+                    <button class="winner-btn" onclick="showToast('🚧 도안 준비 중이에요!')">도안보기</button>
+                </div>
+            `;
+            });
+        }
+
+        function switchTab(btn, tab) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById('voteSection').style.display = tab === 'vote' ? 'block' : 'none';
+            document.getElementById('historySection').style.display = tab === 'history' ? 'block' : 'none';
+        }
+
+        function startTimer() {
+            const endTime = new Date();
+            endTime.setDate(endTime.getDate() + 3);
+            endTime.setHours(endTime.getHours() + 14);
+            endTime.setMinutes(endTime.getMinutes() + 27);
+            endTime.setSeconds(endTime.getSeconds() + 9);
+            const totalSec = 7 * 24 * 3600;
+
+            function tick() {
+                const diff = Math.max(0, Math.floor((endTime - new Date()) / 1000));
+                document.getElementById('timerD').textContent = String(Math.floor(diff / 86400)).padStart(2, '0');
+                document.getElementById('timerH').textContent = String(Math.floor((diff % 86400) / 3600)).padStart(2, '0');
+                document.getElementById('timerM').textContent = String(Math.floor((diff % 3600) / 60)).padStart(2, '0');
+                document.getElementById('timerS').textContent = String(diff % 60).padStart(2, '0');
+                document.getElementById('timerProgress').style.width = (diff / totalSec * 100) + '%';
+            }
+            tick();
+            setInterval(tick, 1000);
+        }
+
+        let toastTimer;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.style.display = 'block';
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => { toast.style.display = 'none'; }, 2500);
+        }
+
+        document.getElementById('btnBack').addEventListener('click', () => history.back());
+
+        document.querySelector('.tab-row').addEventListener('click', (e) => {
+            const btn = e.target.closest('.tab-btn');
+            if (!btn) return;
+            switchTab(btn, btn.dataset.tab);
+        });
+
+        renderVotes();
+        renderWinners();
+        startTimer();
+    </script>
+</body>
+
+</html>

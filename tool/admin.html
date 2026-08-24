@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>armii Admin</title>
+    <link href="https://hangeul.pstatic.net/hangeul_static/css/nanum-square-round.css" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore-compat.js"></script>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'NanumSquareRoundB', sans-serif;
+            background: #f4f4f4;
+            color: #333;
+            margin: 0;
+            min-height: 100vh;
+        }
+
+        /* ── 헤더 ── */
+        header {
+            background: #fff;
+            border-bottom: 1px solid #e8e8e8;
+            padding: 14px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        header h1 {
+            margin: 0;
+            font-size: 1.25rem;
+            color: #FF8080;
+        }
+        #authBar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        #authStatus {
+            font-size: 0.9rem;
+            color: #555;
+        }
+        #btnLogin, #btnLogout {
+            border: none;
+            padding: 7px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-family: 'NanumSquareRoundB';
+            font-size: 0.85rem;
+        }
+        #btnLogin { background: #4A90E2; color: #fff; }
+        #btnLogin:hover { background: #3a7bc8; }
+        #btnLogout { background: #ccc; color: #333; }
+        #btnLogout:hover { background: #b0b0b0; }
+
+        /* ── 본문 ── */
+        main {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        /* 메시지형 상태 (loading / anonymous / noPermission) */
+        .state-message {
+            text-align: center;
+            background: #fff;
+            padding: 60px 30px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        .state-message .msg-icon {
+            font-size: 3rem;
+            margin-bottom: 16px;
+        }
+        .state-message .msg-title {
+            font-size: 1.15rem;
+            color: #333;
+            margin-bottom: 8px;
+        }
+        .state-message .msg-sub {
+            font-size: 0.9rem;
+            color: #888;
+            margin-bottom: 24px;
+        }
+        .cta-btn {
+            background: #4A90E2;
+            color: #fff;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'NanumSquareRoundB';
+            font-size: 1rem;
+        }
+        .cta-btn:hover { background: #3a7bc8; }
+
+        /* 상태 C — admin: 카드 그리드 */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+        @media (max-width: 600px) {
+            .card-grid { grid-template-columns: 1fr; }
+        }
+        .tool-card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 30px 20px;
+            text-align: center;
+            text-decoration: none;
+            color: inherit;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
+            display: block;
+        }
+        .tool-card:hover:not(.disabled) {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 18px rgba(0,0,0,0.12);
+        }
+        .tool-card.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .card-icon {
+            font-size: 2.6rem;
+            margin-bottom: 12px;
+        }
+        .card-name {
+            font-size: 1.05rem;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 6px;
+        }
+        .card-desc {
+            font-size: 0.85rem;
+            color: #777;
+            line-height: 1.4;
+        }
+        .tool-card.disabled .card-desc {
+            color: #aaa;
+        }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>armii Admin</h1>
+        <div id="authBar">
+            <span id="authStatus">🔒 로그인 필요</span>
+            <button id="btnLogin" class="hidden" onclick="adminLogin()">Google 로그인</button>
+            <button id="btnLogout" class="hidden" onclick="adminLogout()">로그아웃</button>
+        </div>
+    </header>
+
+    <main>
+        <!-- 상태 0: 로딩 (초기 노출) -->
+        <div id="stateLoading" class="state-message">
+            <div class="msg-icon">⏳</div>
+            <div class="msg-title">로딩 중...</div>
+            <div class="msg-sub">잠시만 기다려 주세요</div>
+        </div>
+
+        <!-- 상태 A: 비로그인 -->
+        <div id="stateAnonymous" class="state-message hidden">
+            <div class="msg-icon">🔐</div>
+            <div class="msg-title">관리자 로그인이 필요합니다</div>
+            <div class="msg-sub">Google 계정으로 로그인하세요</div>
+            <button class="cta-btn" onclick="adminLogin()">Google 로그인</button>
+        </div>
+
+        <!-- 상태 B: 로그인됐으나 admin 아님 — 또는 조회 실패 (텍스트 동적 갱신) -->
+        <div id="stateNoPermission" class="state-message hidden">
+            <div class="msg-icon">⚠️</div>
+            <div class="msg-title">관리자 권한이 없습니다</div>
+            <div class="msg-sub">관리자에게 문의하세요</div>
+        </div>
+
+        <!-- 상태 C: admin — 4개 카드 그리드 -->
+        <div id="stateAuthorized" class="card-grid hidden">
+            <a id="card-content" class="tool-card" href="contentAdmin.html">
+                <div class="card-icon">🎨</div>
+                <div class="card-name">콘텐츠 관리</div>
+                <div class="card-desc"></div>
+            </a>
+            <a id="card-ad" class="tool-card" href="adAdmin.html">
+                <div class="card-icon">📢</div>
+                <div class="card-name">광고 관리</div>
+                <div class="card-desc"></div>
+            </a>
+            <a id="card-user" class="tool-card" href="userAdmin.html">
+                <div class="card-icon">👥</div>
+                <div class="card-name">유저 관리</div>
+                <div class="card-desc"></div>
+            </a>
+            <a id="card-dashboard" class="tool-card" href="dashboardAdmin.html">
+                <div class="card-icon">📊</div>
+                <div class="card-name">통계 대시보드</div>
+                <div class="card-desc"></div>
+            </a>
+        </div>
+    </main>
+
+    <script>
+        // ============================================
+        // Firebase 초기화 (contentAdmin.html과 동일 config)
+        // ============================================
+        const firebaseConfig = {
+            apiKey: "AIzaSyCXMgnGNre88yJaiZKztllyw5C32CpT5sY",
+            authDomain: "armii-a84c1.firebaseapp.com",
+            projectId: "armii-a84c1",
+            storageBucket: "armii-a84c1.firebasestorage.app",
+            messagingSenderId: "702609400820",
+            appId: "1:702609400820:web:2743d1c316e2b513f0cfa1"
+        };
+
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+        const fsDb = firebase.firestore();
+        const fsAuth = firebase.auth();
+
+        // ============================================
+        // 카드 권한 매핑 + 원본 설명 (권한 박탈 시 복원용)
+        // ============================================
+        const CARD_PERM = {
+            'card-content':   'content',
+            'card-ad':        'ad',
+            'card-user':      'user',
+            'card-dashboard': 'dashboard',
+        };
+        const CARD_DESC = {
+            'card-content':   '콘텐츠 등록/수정/삭제',
+            'card-ad':        '광고 캠페인 관리',
+            'card-user':      '유저/포인트/밴 관리',
+            'card-dashboard': '서비스 통계 및 현황',
+        };
+        const NO_PERM_DESC = '접근 권한이 없습니다. 관리자에게 문의하세요';
+
+        // 비활성 카드 클릭 차단 — 페이지 로드 시 한 번만 등록
+        Object.keys(CARD_PERM).forEach((cardId) => {
+            const card = document.getElementById(cardId);
+            card.addEventListener('click', (e) => {
+                if (card.classList.contains('disabled')) e.preventDefault();
+            });
+        });
+
+        // ============================================
+        // 상태 토글
+        // ============================================
+        function setState(target) {
+            ['stateLoading', 'stateAnonymous', 'stateNoPermission', 'stateAuthorized'].forEach((id) => {
+                const el = document.getElementById(id);
+                if (id === target) el.classList.remove('hidden');
+                else el.classList.add('hidden');
+            });
+        }
+
+        // stateNoPermission 메시지를 "권한 없음" / "조회 실패"용으로 갈아끼우는 헬퍼
+        function setNoPermissionMessage(title, sub) {
+            const np = document.getElementById('stateNoPermission');
+            np.querySelector('.msg-title').textContent = title;
+            np.querySelector('.msg-sub').textContent = sub;
+        }
+
+        // ============================================
+        // 권한별 카드 활성화
+        // ============================================
+        function applyPermissions(adminData) {
+            const isSuper = adminData.isSuper === true;
+            const perms = Array.isArray(adminData.permissions) ? adminData.permissions : [];
+
+            Object.entries(CARD_PERM).forEach(([cardId, requiredPerm]) => {
+                const card = document.getElementById(cardId);
+                const desc = card.querySelector('.card-desc');
+                const allowed = isSuper || perms.includes(requiredPerm);
+
+                if (allowed) {
+                    card.classList.remove('disabled');
+                    desc.textContent = CARD_DESC[cardId];
+                } else {
+                    card.classList.add('disabled');
+                    desc.textContent = NO_PERM_DESC;
+                }
+            });
+        }
+
+        // ============================================
+        // 인증 흐름
+        // 초기 화면은 HTML 기본값(stateLoading)이 노출되어 있고,
+        // onAuthStateChanged가 처음 발화되는 시점에 실제 상태로 전환됨.
+        // ============================================
+        fsAuth.onAuthStateChanged(async (user) => {
+            const authStatus = document.getElementById('authStatus');
+            const btnLogin = document.getElementById('btnLogin');
+            const btnLogout = document.getElementById('btnLogout');
+
+            if (!user) {
+                authStatus.textContent = '🔒 로그인 필요';
+                authStatus.style.color = '#555';
+                btnLogin.classList.remove('hidden');
+                btnLogout.classList.add('hidden');
+                setState('stateAnonymous');
+                return;
+            }
+
+            // 로그인됨 → 헤더 우선 갱신 (XSS 방지: textContent 기반 DOM 조립)
+            const display = user.displayName || user.email || '사용자';
+            authStatus.innerHTML = '';
+            const strongEl = document.createElement('strong');
+            strongEl.textContent = display;
+            const spanEl = document.createElement('span');
+            spanEl.style.color = '#888';
+            spanEl.textContent = ` (${user.email || ''})`;
+            authStatus.appendChild(strongEl);
+            authStatus.appendChild(spanEl);
+            authStatus.style.color = '#333';
+            btnLogin.classList.add('hidden');
+            btnLogout.classList.remove('hidden');
+
+            // admin 체크 — 조회 실패와 admin 아님을 구분
+            let adminData = null;
+            let fetchError = false;
+            try {
+                const snap = await fsDb.collection('admins').doc(user.uid).get();
+                if (snap.exists) adminData = snap.data();
+            } catch (e) {
+                console.error('admin 조회 오류:', e);
+                fetchError = true;
+            }
+
+            if (fetchError) {
+                setNoPermissionMessage(
+                    '정보를 불러올 수 없습니다',
+                    '네트워크 연결을 확인하고 페이지를 새로고침하세요'
+                );
+                setState('stateNoPermission');
+                return;
+            }
+
+            if (!adminData) {
+                setNoPermissionMessage(
+                    '관리자 권한이 없습니다',
+                    '관리자에게 문의하세요'
+                );
+                setState('stateNoPermission');
+                return;
+            }
+
+            applyPermissions(adminData);
+            setState('stateAuthorized');
+        });
+
+        async function adminLogin() {
+            const provider = new firebase.auth.GoogleAuthProvider();
+            try {
+                await fsAuth.signInWithPopup(provider);
+            } catch (e) {
+                alert('로그인 실패: ' + e.message);
+            }
+        }
+
+        async function adminLogout() {
+            try {
+                await fsAuth.signOut();
+            } catch (e) {
+                alert('로그아웃 실패: ' + e.message);
+            }
+        }
+    </script>
+</body>
+</html>

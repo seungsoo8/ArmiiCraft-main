@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/png" sizes="16x16" href="./src/assets/favicon-16x16.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="./src/assets/favicon-32x32.png">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="아르미 공작소 마이페이지. 내 컬렉션, 뱃지, 다운로드 기록을 확인하세요.">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="마이페이지 - 아르미 공작소">
+    <meta property="og:description" content="내 컬렉션, 뱃지, 다운로드 기록을 확인하세요.">
+    <meta property="og:image" content="https://assets.armiicraft.com/armii/og-image.webp">
+    <meta property="og:url" content="https://www.armiicraft.com/mypage.html">
+    <meta property="og:site_name" content="Armii Craft">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="robots" content="noindex">
+    <title>마이페이지 - Armii Craft</title>
+    <link rel="canonical" href="https://www.armiicraft.com/mypage.html">
+    <link rel="stylesheet" href="./css/common.css">
+    <link rel="stylesheet" href="./css/mypage.css">
+    <link rel="preconnect" href="https://assets.armiicraft.com">
+    <link rel="dns-prefetch" href="https://assets.armiicraft.com">
+    <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+    <link rel="dns-prefetch" href="https://firestore.googleapis.com">
+    <link rel="preconnect" href="https://securetoken.googleapis.com" crossorigin>
+    <link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin>
+    <link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin>
+    <link rel="preconnect" href="https://securepubads.g.doubleclick.net" crossorigin>
+
+    <script type="module" src="/src/main.js"></script>
+
+    <link rel="manifest" href="/manifest.json">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+</head>
+
+<body>
+
+    <div class="container mypage-container">
+        <div id="headerArea"></div>
+
+        <!-- 프로필 카드 -->
+        <div class="slot-bg">
+        <div class="profile-card">
+            <!-- 왼쪽 위 데코 클립 -->
+            <img id="profileDeco01" class="profile-deco-01" src="" alt="">
+
+            <!-- MY CRAFT CARD 헤더 바 -->
+            <div class="profile-card-header-bar">
+                <img id="profileDeco02a" class="profile-deco-02" src="" alt="">
+                <span class="profile-card-title">MY CRAFT CARD</span>
+                <img id="profileDeco02b" class="profile-deco-02" src="" alt="">
+            </div>
+
+            <!-- 본문: 좌측 프로필 + 우측 스탯 -->
+            <div class="profile-card-body">
+                <!-- 좌측 -->
+                <div class="profile-section">
+                    <div class="profile-avatar-ring"><div class="profile-avatar"><img id="myAvatar" src="" alt=""></div></div>
+                    <h2 id="myName" class="profile-name stat-loading">...</h2>
+                    <p id="myEmail" class="profile-email">Login required</p>
+                    <div id="uidArea" class="uid-capsule" style="display:none;">
+                        <span class="uid-label">ID</span>
+                        <span id="myUid" class="uid-val">loading...</span>
+                        <button id="btnCopyUid" class="btn-copy-icon" title="복사">
+                            <span id="icCopyImg" class="btn-copy-img" aria-hidden="true"></span>
+                        </button>
+                    </div>
+                    <div id="streakLabel" class="streak-label"></div>
+                    <div id="streakDisplay" class="streak-display"></div>
+                    <div class="profile-logout-row">
+                        <button id="btnLogout" class="btn-logout-simple" data-i18n="btnLogout"
+                            style="display:none;">로그아웃</button>
+                    </div>
+                </div>
+
+                <!-- 세로 구분선 -->
+                <div class="profile-divider"></div>
+
+                <!-- 우측 -->
+                <div class="stats-section">
+                    <!-- 나의 등급 -->
+                    <div class="stat-row-label" data-i18n="myGrade">나의 등급</div>
+                    <div class="stat-grade-row">
+                        <img id="myGradeIcon" class="stat-grade-icon" src="" alt="등급">
+                        <div class="stat-grade-info">
+                            <span id="myGradeLabel" class="stat-grade-name stat-loading">...</span>
+                            <span id="myBadgeCount" class="stat-grade-badge-count"></span>
+                        </div>
+                    </div>
+
+                    <!-- 나의 포인트 -->
+                    <div class="stat-row-label" data-i18n="myPoint">나의 포인트</div>
+                    <div class="stat-point-row">
+                        <img id="armiiCoinImg" class="stat-coin-icon" src="" alt="코인">
+                        <span id="myPoint" class="stat-point-num stat-loading">...</span>
+                    </div>
+
+                    <!-- 나의 Gem -->
+                    <!-- [Xsolla 추가 계약 대기] Gem 충전 진입점 임시 비활성화.
+                         계약 체결 후: role/tabindex/aria-label + 화살표 span 복원. -->
+                    <div class="stat-row-label" data-i18n="myGem">나의 Gem</div>
+                    <div class="stat-point-row stat-gem-row" id="myGemRow">
+                        <img id="armiiCashImg" class="stat-coin-icon stat-gem-icon" src="" alt="gem">
+                        <span id="myGem" class="stat-point-num stat-loading">...</span>
+                        <span class="stat-gem-unit">Gem</span>
+                        <!-- <span class="stat-gem-arrow" aria-hidden="true">›</span> -->
+                    </div>
+
+                    <!-- 충전 버튼 -->
+                    <div class="stat-charge-row">
+                        <button id="btnChargePoint" class="btn-charge-ready" data-i18n="readyCharge">
+                            <span class="btn-charge-icon">🚧</span> 충전소 준비 중
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        </div>
+
+        <!-- 탭 네비게이션 -->
+        <div class="nav-container">
+            <div class="nav-level-1">
+                <button class="nav-tab active" data-tab="collection">
+                    <span class="tab-label-wrap"><span data-i18n="tabMyCollection">내 컬렉션</span><span id="dot-collection" class="red-dot" style="display:none;"></span></span>
+                </button>
+                <button class="nav-tab" data-tab="history">
+                    <span class="tab-label-wrap"><span data-i18n="tabMyHistory">히스토리</span><span id="dot-history" class="red-dot" style="display:none;"></span></span>
+                </button>
+                <button class="nav-tab" data-tab="badges">
+                    <span class="tab-label-wrap"><span data-i18n="tabMyBadges">뱃지</span><span id="dot-badges" class="red-dot" style="display:none;"></span></span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 탭 컨텐츠 -->
+        <div id="tab-collection" class="tab-content active">
+            <div id="collectionList" class="grid-container">
+                <!-- 로딩 스켈레톤 -->
+                <div class="skeleton-card"></div>
+                <div class="skeleton-card"></div>
+                <div class="skeleton-card"></div>
+            </div>
+        </div>
+
+        <div id="tab-history" class="tab-content" style="display:none;">
+            <div id="historyList" class="history-list">
+                <div class="skeleton-card"></div>
+                <div class="skeleton-card"></div>
+            </div>
+        </div>
+
+        <div id="tab-badges" class="tab-content" style="display:none;">
+            <div id="badgePanel">
+                <div class="skeleton-card"></div>
+                <div class="skeleton-card"></div>
+            </div>
+        </div>
+
+        <div id="footerArea"></div>
+    </div>
+
+    <script type="module" src="/src/pages/mypage.js"></script>
+
+</body>
+
+</html>

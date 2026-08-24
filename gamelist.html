@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/png" sizes="16x16" href="./src/assets/favicon-16x16.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="./src/assets/favicon-32x32.png">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="아르미 공작소 플레이존! 브라우저에서 바로 즐기는 무료 HTML5 미니게임 모음.">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="플레이존 - 아르미 공작소">
+    <meta property="og:description" content="브라우저에서 바로 즐기는 무료 HTML5 미니게임 모음.">
+    <meta property="og:image" content="https://assets.armiicraft.com/armii/og-image.webp">
+    <meta property="og:url" content="https://www.armiicraft.com/gamelist.html">
+    <meta property="og:site_name" content="Armii Craft">
+    <meta name="twitter:card" content="summary_large_image">
+    <title>마코빌 게임존</title>
+    <link rel="canonical" href="https://www.armiicraft.com/gamelist.html">
+    <script type="module" src="/src/main.js"></script>
+
+    <link rel="stylesheet" href="./css/common.css">
+    <link rel="stylesheet" href="css/gamelist.css">
+    <link rel="preconnect" href="https://assets.armiicraft.com">
+    <link rel="dns-prefetch" href="https://assets.armiicraft.com">
+    <link rel="preconnect" href="https://securetoken.googleapis.com" crossorigin>
+    <link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin>
+    <link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin>
+    <link rel="preconnect" href="https://securepubads.g.doubleclick.net" crossorigin>
+    <link rel="preload" href="https://cdn.jsdelivr.net/npm/phaser@3.60.0/dist/phaser.min.js" as="script">
+</head>
+
+<body class="game-theme">
+
+    <div class="container">
+        <div class="top-bar">
+            <div class="left-menu">
+                <div id="authBox">
+                    <button id="btnLogin" class="btn-login">
+                        <span data-i18n="btnLogin">로그인</span>
+                    </button>
+                    <div id="userProfile" class="user-profile" style="display: none;">
+                        <div class="user-avatar"><img id="userImg" src="" alt=""></div>
+                        <span id="userName">User</span>
+                    </div>
+                </div>
+            </div>
+
+            <button id="btnHome" class="btn-home" data-i18n="btnHome">
+                <span>🏠</span> 홈으로
+            </button>
+        </div>
+
+        <div class="game-header">
+            <h1 class="game-title" data-i18n="gameZoneTitle">🕹️ 마코빌 게임존</h1>
+            <div class="game-desc" data-i18n="gameZoneDesc">심심할 땐 여기서 놀다 가세요!</div>
+        </div>
+
+        <div id="gameList" class="grid-container">
+        </div>
+    </div>
+
+    <script type="module">
+        import { initCS, initHomeButton, initFooter, applyTranslations } from './src/main.js';
+        import { translations } from './data/locale.js';
+        import { gameDB } from './games/gameData.js';
+        import { getImgSrc } from './src/core.js';
+        import { auth, rtdb } from './src/firebase/config.js';
+        import { onAuthStateChanged } from 'firebase/auth';
+        import { googleLogin } from './src/firebase/auth.js';
+        import { ref, onValue } from 'firebase/database';
+
+        let currentLang = 'ko';
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initCS();
+            initHomeButton();
+            currentLang = localStorage.getItem('userLang') || 'ko';
+
+            onAuthStateChanged(auth, (user) => {
+                if (user) {
+                    document.getElementById('btnLogin').style.display = 'none';
+                    document.getElementById('userProfile').style.display = 'flex';
+                    document.getElementById('userName').innerText = user.displayName;
+                    document.getElementById('userImg').src = user.photoURL;
+                } else {
+                    document.getElementById('btnLogin').style.display = 'flex';
+                    document.getElementById('userProfile').style.display = 'none';
+                }
+            });
+            applyTranslations(currentLang);
+            renderGames(currentLang);
+            initFooter();
+
+            // Set up static event listeners
+            const btnLogin = document.getElementById('btnLogin');
+            if (btnLogin) btnLogin.addEventListener('click', googleLogin);
+
+            const userProfile = document.getElementById('userProfile');
+            if (userProfile) userProfile.addEventListener('click', () => location.href = 'mypage.html');
+
+            const btnHome = document.getElementById('btnHome');
+            if (btnHome) btnHome.addEventListener('click', () => location.href = 'index.html');
+
+            // Event delegation for dynamically generated game cards
+            document.getElementById('gameList').addEventListener('click', (e) => {
+                const card = e.target.closest('.card');
+                if (card && card.dataset.href) {
+                    location.href = card.dataset.href;
+                }
+            });
+        });
+
+        window.onLanguageChange = function (lang) {
+            currentLang = lang;
+            renderGames(lang);
+        };
+
+        function renderGames(lang) {
+            const list = document.getElementById('gameList');
+            list.innerHTML = "";
+
+            if (typeof gameDB === 'undefined') {
+                list.innerHTML = `<div style="grid-column: 1/-1; text-align:center; padding:50px; color:#666;">LOADING ERROR...</div>`;
+                return;
+            }
+
+            for (let id in gameDB) {
+                let item = gameDB[id];
+
+                let title = (item.title && item.title[lang]) ? item.title[lang] : "Game";
+                let t = translations[lang] || translations['ko'];
+
+                let oriText = t.lblPortrait || "세로";
+                if (item.orientation === 'landscape') oriText = t.lblLandscape || "가로";
+
+                // 클릭 시 gameView.html로 이동 (?id=게임ID 전달)
+                list.innerHTML += `
+            <div class="card" data-href="gameView.html?id=${id}">
+                <div class="card-thumb skeleton-box">
+                    <img src="${getImgSrc(item.img)}" alt="game" class="lazy-img" loading="lazy" onload="onImgLoaded(this)">
+                    
+                    <div class="badge-like">
+                        <span>♥</span>
+                        <span id="like-cnt-${id}">0</span> </div>
+
+                    <div class="badge-ori">
+                        <span>${oriText}</span>
+                    </div>
+                </div>
+                
+                <div class="card-body">
+                    <h3 class="card-title">${title}</h3>
+                    <button class="btn-play">${t.btnPlay || "Play"}</button>
+                </div>
+            </div>`;
+            }
+        }
+
+        function loadLikeCounts() {
+            if (!rtdb) return;
+
+            // 전체 게임의 좋아요를 한 번의 감지로 처리 (N+1 최적화)
+            const unsubLikes = onValue(ref(rtdb, 'games_likes'), (snapshot) => {
+                const likesData = snapshot.val() || {};
+
+                Object.keys(gameDB).forEach(key => {
+                    const spanId = `like-cnt-${key}`;
+                    const count = likesData[key] || 0;
+                    const countSpan = document.getElementById(spanId);
+                    if (countSpan) countSpan.innerText = count;
+                });
+            });
+            window.addEventListener('pagehide', () => unsubLikes(), { once: true });
+        }
+
+        window.addEventListener('load', loadLikeCounts);
+    </script>
+
+</body>
+
+</html>

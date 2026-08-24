@@ -1,0 +1,129 @@
+/* === [GAME THEME] 공통 변수 === */
+:root { 
+    --bg-dark: #202028; 
+    --card-bg: #2C2C35;
+    --neon-pink: #FF007F; 
+    --neon-blue: #00F3FF; 
+    --text-white: #FFFFFF;
+    --text-gray: #AAAAAA;
+}
+
+body.game-theme { 
+    background: var(--bg-dark) !important; 
+    color: var(--text-white); 
+    margin: 0; padding: 20px; 
+    background-image: 
+        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px) !important;
+    background-size: 30px 30px;
+}
+
+.container { max-width: 1200px; margin: 0 auto; padding-bottom: 50px; }
+
+/* 상단 네비게이션 */
+.top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; }
+.left-menu { display: flex; gap: 10px; align-items: center; }
+.user-profile { display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.1); padding: 5px 15px; border-radius: var(--radius-card); border: 1px solid #555; cursor: pointer; color: #fff; }
+.user-avatar { width: 30px; height: 30px; border-radius: 50%; background: #eee; overflow: hidden; }
+.user-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+.btn-login {
+    
+    background: var(--neon-pink); border: none; border-radius: var(--radius-card); color: #fff;
+    padding: 8px 20px; cursor: pointer; box-shadow: 0 0 10px rgba(255, 0, 127, 0.4);
+}
+
+.btn-home {
+    
+    background: transparent; border: 2px solid var(--neon-blue); border-radius: var(--radius-card); 
+    padding: 8px 20px; color: var(--neon-blue); cursor: pointer; 
+    text-decoration: none; display: flex; align-items: center; gap: 8px; font-size: 1.1rem;
+    box-shadow: 0 0 10px rgba(0, 243, 255, 0.2); transition: background-color 0.2s, color 0.2s, box-shadow 0.2s;
+}
+.btn-home:hover {
+    background: var(--neon-blue); color: #000; box-shadow: 0 0 20px rgba(0, 243, 255, 0.6); }
+
+/* 메인 타이틀 */
+.game-header {
+    text-align: center; margin-bottom: 50px; }
+.game-title { 
+    font-size: 3.5rem; color: #fff; margin: 0; 
+    text-shadow: 3px 3px 0px var(--neon-pink), -2px -2px 0 var(--neon-blue);
+    letter-spacing: 2px;
+}
+.game-desc {
+    color: var(--text-gray); font-size: 1.1rem; margin-top: 10px; }
+
+/* 그리드 */
+.grid-container { display: grid; grid-template-columns: repeat(4, 1fr); gap: 25px; }
+@media (max-width: 1024px) { .grid-container { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 768px) { .grid-container { grid-template-columns: repeat(2, 1fr); } .game-title { font-size: 2.5rem; } }
+@media (max-width: 480px) { .grid-container { grid-template-columns: 1fr; } }
+
+/* 게임 카드 */
+.card {
+    background: var(--card-bg); border-radius: 15px; overflow: hidden;
+    cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; 
+    border: 2px solid transparent; position: relative;
+}
+.card:hover { 
+    transform: translateY(-8px); 
+    border-color: var(--neon-blue);
+    box-shadow: 0 0 20px rgba(0, 243, 255, 0.3);
+}
+.card-thumb { 
+    width: 100%; aspect-ratio: 16/9; background: #000; 
+    display:flex; align-items:center; justify-content:center; overflow:hidden;
+    position: relative;
+}
+.card-thumb img { width: 100%; height: 100%; object-fit: cover; opacity: 0.8; transition: opacity 0.3s; }
+.card:hover .card-thumb img { opacity: 1; }
+
+.badge-ori {
+    position: absolute; top: 10px; right: 10px;
+    background: rgba(0,0,0,0.7); color: #fff; padding: 4px 8px;
+    border-radius: 5px; font-size: 0.8rem; border: 1px solid #555;
+    display: flex; align-items: center; gap: 4px;
+}
+
+.badge-like {
+    
+    position: absolute;
+    top: 10px; 
+    left: 10px; /* 방향 뱃지와 반대쪽(왼쪽)에 배치 */
+    
+    background: rgba(0, 0, 0, 0.7); /* 반투명 검정 배경 */
+    color: var(--neon-pink);       /* 글자색: 네온 핑크 */
+    border: 1px solid var(--neon-pink); /* 테두리도 핑크 */
+    
+    padding: 4px 10px;
+    border-radius: var(--radius-card); /* 둥글게 */
+    font-size: 0.9rem;
+    font-weight: 700;
+    
+    display: flex;
+    align-items: center;
+    gap: 5px; /* 하트와 숫자 사이 간격 */
+    
+    box-shadow: 0 0 10px rgba(255, 0, 127, 0.3); /* 핑크색 은은한 광채 */
+    z-index: 2;
+}
+
+.badge-like span:first-child {
+    font-size: 1rem;
+    margin-top: -2px; /* 시각적 높이 보정 */
+}
+
+.card-body { padding: 20px; text-align: center; }
+.card-title {
+    font-size: 1.3rem; margin: 0 0 15px 0; color: #fff; text-shadow: 1px 1px 2px #000; }
+
+.btn-play {
+    
+    background: transparent; color: var(--neon-blue); 
+    border: 2px solid var(--neon-blue); padding: 10px 0; width: 100%; 
+    border-radius: 10px; font-size: 1.1rem; cursor: pointer; 
+    transition: background-color 0.2s, color 0.2s;
+}
+.card:hover .btn-play {
+    background: var(--neon-blue); color: #000; font-weight: 700; }

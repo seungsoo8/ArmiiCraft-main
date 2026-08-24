@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/png" sizes="16x16" href="./src/assets/favicon-16x16.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="./src/assets/favicon-32x32.png">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="아르미 공작소 공지사항. 새로운 도안, 이벤트, 업데이트 소식을 확인하세요.">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="공지사항 - 아르미 공작소">
+    <meta property="og:description" content="새로운 도안, 이벤트, 업데이트 소식을 확인하세요.">
+    <meta property="og:image" content="https://assets.armiicraft.com/armii/og-image.webp">
+    <meta property="og:url" content="https://www.armiicraft.com/board.html">
+    <meta property="og:site_name" content="Armii Craft">
+    <meta name="twitter:card" content="summary_large_image">
+    <title>공지사항 - Armii Craft</title>
+    <link rel="canonical" href="https://www.armiicraft.com/board.html">
+    <link rel="preconnect" href="https://assets.armiicraft.com">
+    <link rel="dns-prefetch" href="https://assets.armiicraft.com">
+    <link rel="preconnect" href="https://securetoken.googleapis.com" crossorigin>
+    <link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin>
+    <link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin>
+    <link rel="preconnect" href="https://securepubads.g.doubleclick.net" crossorigin>
+    <link rel="stylesheet" href="./css/common.css">
+    <link rel="stylesheet" href="./css/board.css">
+
+    <script type="module" src="/src/main.js"></script>
+
+    <link rel="manifest" href="/manifest.json">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+</head>
+
+<body>
+
+    <div class="container">
+        <div id="headerArea"></div>
+
+        <!-- 공지 헤더 -->
+        <div class="notice-hero">
+            <img src="./src/assets/img-notice-armii.webp" alt="아르미" class="notice-hero-img" loading="lazy">
+            <h1><img src="./src/assets/notice.webp" alt="notice" class="notice-title-icon"><span data-i18n="notice">공지사항</span></h1>
+            <p class="notice-hero-sub" data-i18n="noticeSub">아르미공작소의 설레는 새 소식들을 만나보세요!</p>
+        </div>
+
+        <ul id="boardList" class="board-list"></ul>
+
+        <div id="footerArea"></div>
+    </div>
+
+    <script type="module" src="/src/pages/board.js"></script>
+</body>
+
+</html>

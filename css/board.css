@@ -1,0 +1,262 @@
+/* ========================================
+   board.html 전용 스타일
+======================================== */
+
+html body {
+    background: var(--noticeview-noticeview-background);
+    background-image: none;
+}
+
+body > .container {
+    background: transparent;
+    max-width: 850px;
+    padding-bottom: 50px;
+}
+
+/* ── 공지 히어로 헤더 ── */
+.notice-hero {
+    text-align: center;
+    padding: 20px 0 0px;
+}
+
+.notice-hero-img {
+    width: 120px;
+    height: auto;
+    display: block;
+    margin: 0 auto 0px;
+}
+
+.notice-hero h1 {
+    color: var(--body-category-on);
+    font-size: 1.8rem;
+    margin: 0 0 8px;
+    text-shadow: 0.8px 1.8px 0 var(--shadow-header-title);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.notice-title-icon {
+    width: 28px;
+    height: 28px;
+    object-fit: contain;
+}
+
+.notice-hero-sub {
+    font-family: 'M PLUS Rounded 1c', 'NanumSquareRoundB', sans-serif;
+    font-size: 0.95rem;
+    color: var(--body-text-caption);
+    margin: 0 0 30px;
+}
+
+/* ── 게시글 리스트 ── */
+.board-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.board-item {
+    background: #fff;
+    border-radius: 16px;
+    margin-bottom: 15px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+    overflow: hidden;
+    border: 1px solid #eee;
+}
+
+/* ── 헤더 (클릭 영역) ── */
+.b-header {
+
+    padding: 18px 20px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    background-color: transparent;
+    transition: background 0.2s;
+}
+
+/* 타입별 테마 변수 */
+.board-item--notice {
+    --board-accent: var(--btn-primary-btn-primary);
+    --board-hover-bg: rgba(129, 91, 220, 0.06);
+    --board-content-bg: rgba(129, 91, 220, 0.04);
+    --board-active-bg: rgba(129, 91, 220, 0.08);
+    --board-active-toggle-bg: var(--category-filter-subcolor);
+}
+
+.board-item--event {
+    --board-accent: var(--btn-shortcut-btn-shortcut);
+    --board-hover-bg: #fff5f5;
+    --board-content-bg: #fff5f8;
+    --board-active-bg: #FFF0F0;
+    --board-active-toggle-bg: #ffd6e0;
+}
+
+.b-header:hover {
+    background: var(--board-hover-bg);
+}
+
+/* ── b-info ── */
+.b-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1;
+    min-width: 0;
+}
+
+/* ── b-type: 타입별 배경색 ── */
+.b-type {
+
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 10px;
+    width: fit-content;
+    color: #fff;
+}
+
+.b-type {
+    background-color: var(--board-accent);
+}
+
+/* ── 제목 / 날짜 ── */
+.b-title {
+
+    font-size: 1.05rem;
+    color: #333;
+    font-weight: 700;
+    word-break: keep-all;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.b-date {
+    font-size: 0.78rem;
+    color: #aaa;
+}
+
+/* ── 토글 버튼: 완전 원형 ── */
+.b-toggle-btn {
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.2s;
+    padding: 0;
+    background-color: var(--board-accent);
+}
+
+.board-item.active .b-toggle-btn {
+    background-color: var(--board-active-toggle-bg);
+}
+
+.b-toggle-icon {
+    display: block;
+    width: 16px;
+    height: 16px;
+    background-color: #fff;
+    -webkit-mask: url('../src/assets/ic-arrow-white.webp') center/contain no-repeat;
+            mask: url('../src/assets/ic-arrow-white.webp') center/contain no-repeat;
+    transform-origin: 50% 50%;
+    transition: transform 0.25s, background-color 0.2s;
+}
+
+.board-item.active .b-toggle-icon {
+    transform: rotate(180deg);
+}
+
+.board-item--notice.active .b-toggle-icon {
+    background-color: #815BDC;
+}
+
+.board-item--event.active .b-toggle-icon {
+    background-color: #FF6A8D;
+}
+
+/* ── 내용 (펼쳐지는 부분) ── */
+.b-content {
+    display: none;
+    padding: 20px;
+    border-top: 1px dashed #eee;
+    font-size: 1rem;
+    line-height: 1.7;
+    color: #555;
+    word-break: keep-all;
+    background: var(--board-content-bg);
+}
+
+.b-content.show {
+    display: block;
+}
+
+/* ── 반응 버튼 영역 ── */
+.reaction-area {
+    margin-top: 20px;
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.btn-react {
+
+    background: #fff;
+    border: 2px solid #ddd;
+    border-radius: var(--radius-card);
+    padding: 5px 15px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    transition: transform 0.2s, color 0.2s;
+    font-size: 0.9rem;
+}
+
+.btn-react:hover {
+    transform: scale(1.05);
+}
+
+.btn-react.active {
+    border-color: var(--board-accent);
+    background: var(--board-active-bg);
+    color: var(--board-accent);
+}
+
+/* ── 반응형 ── */
+@media (max-width: 768px) {
+    .notice-hero-img {
+        width: 90px;
+    }
+
+    .notice-hero h1 {
+        font-size: 1.5rem;
+    }
+
+    .b-title {
+        font-size: 0.98rem;
+    }
+
+    .b-toggle-btn {
+        width: 28px;
+        height: 28px;
+    }
+
+    .b-toggle-icon {
+        width: 13px;
+        height: 13px;
+    }
+
+    .board-list {
+        padding: 0 12px;
+    }
+}

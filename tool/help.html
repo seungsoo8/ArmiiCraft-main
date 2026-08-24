@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://hangeul.pstatic.net/hangeul_static/css/nanum-square-round.css" rel="stylesheet">
+    <title>📘 콘텐츠 관리자 사용 설명서</title>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        body {
+            font-family: 'NanumSquareRoundB', 'M PLUS Rounded 1c', sans-serif;
+            background: #f4f4f4;
+            margin: 0;
+            padding: 0;
+            color: #333;
+        }
+
+        .header-bar {
+            background: #4A90E2;
+            color: #fff;
+            padding: 16px 32px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-bar h1 {
+            margin: 0;
+            font-size: 1.3rem;
+        }
+
+        .header-bar a {
+            color: #fff;
+            text-decoration: none;
+            padding: 8px 14px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.18);
+            font-size: 0.9rem;
+            transition: background 0.2s;
+        }
+
+        .header-bar a:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .doc-wrap {
+            max-width: 860px;
+            margin: 30px auto 80px;
+            padding: 40px 48px;
+            background: #fff;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+            line-height: 1.7;
+        }
+
+        .doc-wrap h1 {
+            border-bottom: 3px solid #4A90E2;
+            padding-bottom: 10px;
+            color: #2c2a53;
+        }
+
+        .doc-wrap h2 {
+            border-left: 5px solid #FF8080;
+            padding-left: 12px;
+            margin-top: 40px;
+            color: #333;
+        }
+
+        .doc-wrap h3 {
+            color: #4A90E2;
+            margin-top: 28px;
+        }
+
+        .doc-wrap table {
+            border-collapse: collapse;
+            width: 100%;
+            margin: 14px 0;
+            font-size: 0.95rem;
+        }
+
+        .doc-wrap table th,
+        .doc-wrap table td {
+            border: 1px solid #ddd;
+            padding: 10px 14px;
+            text-align: left;
+        }
+
+        .doc-wrap table th {
+            background: #f5f8ff;
+            color: #4A90E2;
+        }
+
+        .doc-wrap table tr:nth-child(even) {
+            background: #fafafa;
+        }
+
+        .doc-wrap code {
+            background: #f0f0f0;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.9em;
+            color: #d63384;
+        }
+
+        .doc-wrap pre {
+            background: #2c2a53;
+            color: #f8f8f2;
+            padding: 16px;
+            border-radius: 10px;
+            overflow-x: auto;
+        }
+
+        .doc-wrap pre code {
+            background: transparent;
+            color: inherit;
+            padding: 0;
+        }
+
+        .doc-wrap blockquote {
+            border-left: 4px solid #FFB7B2;
+            background: #FFF9F9;
+            margin: 14px 0;
+            padding: 10px 18px;
+            color: #555;
+            border-radius: 6px;
+        }
+
+        .doc-wrap ul,
+        .doc-wrap ol {
+            padding-left: 26px;
+        }
+
+        .doc-wrap li {
+            margin: 6px 0;
+        }
+
+        .doc-wrap hr {
+            border: none;
+            border-top: 1px dashed #ddd;
+            margin: 30px 0;
+        }
+
+        .doc-wrap a {
+            color: #4A90E2;
+            text-decoration: none;
+        }
+
+        .doc-wrap a:hover {
+            text-decoration: underline;
+        }
+
+        .loading,
+        .error {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .error {
+            color: #dc3545;
+        }
+
+        @media (max-width: 768px) {
+            .doc-wrap {
+                margin: 15px;
+                padding: 25px 20px;
+            }
+
+            .header-bar {
+                padding: 12px 16px;
+            }
+
+            .header-bar h1 {
+                font-size: 1.05rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header-bar">
+        <h1>📘 콘텐츠 관리자 사용 설명서</h1>
+        <a href="contentAdmin.html">← 관리자로 돌아가기</a>
+    </div>
+
+    <div class="doc-wrap" id="docWrap">
+        <div class="loading">불러오는 중...</div>
+    </div>
+
+    <script>
+        fetch('./README.md')
+            .then(res => {
+                if (!res.ok) throw new Error('README.md를 찾을 수 없습니다.');
+                return res.text();
+            })
+            .then(md => {
+                document.getElementById('docWrap').innerHTML = marked.parse(md);
+            })
+            .catch(err => {
+                document.getElementById('docWrap').innerHTML =
+                    `<div class="error">❌ 문서 로드 실패: ${err.message}</div>`;
+            });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,116 @@
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1921644931023742"
+     crossorigin="anonymous"></script>
+<!-- Index_Top -->
+<ins class="adsbygoogle"
+     style="display:block"
+     data-ad-client="ca-pub-1921644931023742"
+     data-ad-slot="6996156673"
+     data-ad-format="auto"
+     data-full-width-responsive="true"></ins>
+<script>
+     (adsbygoogle = window.adsbygoogle || []).push({});
+</script>
+
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1921644931023742"
+     crossorigin="anonymous"></script>
+<!-- Index_Middle -->
+<ins class="adsbygoogle"
+     style="display:block"
+     data-ad-client="ca-pub-1921644931023742"
+     data-ad-slot="4232254358"
+     data-ad-format="auto"
+     data-full-width-responsive="true"></ins>
+<script>
+     (adsbygoogle = window.adsbygoogle || []).push({});
+</script>
+
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1921644931023742"
+     crossorigin="anonymous"></script>
+<!-- View_Download -->
+<ins class="adsbygoogle"
+     style="display:block"
+     data-ad-client="ca-pub-1921644931023742"
+     data-ad-slot="5000548726"
+     data-ad-format="auto"
+     data-full-width-responsive="true"></ins>
+<script>
+     (adsbygoogle = window.adsbygoogle || []).push({});
+</script>
+
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1921644931023742"
+     crossorigin="anonymous"></script>
+<!-- Download_new -->
+<ins class="adsbygoogle"
+     style="display:block"
+     data-ad-client="ca-pub-1921644931023742"
+     data-ad-slot="6338531183"
+     data-ad-format="auto"
+     data-full-width-responsive="true"></ins>
+<script>
+     (adsbygoogle = window.adsbygoogle || []).push({});
+</script>
+
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1921644931023742"
+     crossorigin="anonymous"></script>
+<!-- LeftBanner -->
+<ins class="adsbygoogle"
+     style="display:block"
+     data-ad-client="ca-pub-1921644931023742"
+     data-ad-slot="6789408587"
+     data-ad-format="auto"
+     data-full-width-responsive="true"></ins>
+<script>
+     (adsbygoogle = window.adsbygoogle || []).push({});
+</script>
+
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1921644931023742"
+     crossorigin="anonymous"></script>
+<!-- RightBanner -->
+<ins class="adsbygoogle"
+     style="display:block"
+     data-ad-client="ca-pub-1921644931023742"
+     data-ad-slot="8842541062"
+     data-ad-format="auto"
+     data-full-width-responsive="true"></ins>
+<script>
+     (adsbygoogle = window.adsbygoogle || []).push({});
+</script>
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1921644931023742"
+     crossorigin="anonymous"></script>
+<ins class="adsbygoogle"
+     style="display:block"
+     data-ad-format="fluid"
+     data-ad-layout-key="-6t+ed+2i-1n-4w"
+     data-ad-client="ca-pub-1921644931023742"
+     data-ad-slot="3768315301"></ins>
+<script>
+     (adsbygoogle = window.adsbygoogle || []).push({});
+</script>
+
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1921644931023742"
+     crossorigin="anonymous"></script>
+<ins class="adsbygoogle"
+     style="display:block"
+     data-ad-format="autorelaxed"
+     data-ad-client="ca-pub-1921644931023742"
+     data-ad-slot="2666627833"></ins>
+<script>
+     (adsbygoogle = window.adsbygoogle || []).push({});
+</script>
+
+https://pub-e4842ad18d134cda95cd3b3b6ecb2f04.r2.dev
+[광고주 전달용 가이드 예시]
+
+권장 사이즈 및 비율: 1200px x 600px (2:1 비율 권장)
+핵심 가이드 (Safe Zone):
+로고, 텍스트, 주요 인물 등 반드시 보여야 하는 정보는 이미지 정중앙의 800px x 400px 영역 내에 배치해주세요.
+이 영역을 벗어나는 상하좌우 가장자리는 화면 비율에 따라 잘려나갈 수 있으니, 배경이나 패턴으로 자연스럽게 채워주세요.
+
+https://squoosh.app/

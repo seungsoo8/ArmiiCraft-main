@@ -1,0 +1,157 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ── 헬퍼 함수 ──
+    function adminDoc() {
+      return get(/databases/$(database)/documents/admins/$(request.auth.uid)).data;
+    }
+
+    function isAdmin() {
+      return request.auth != null &&
+             exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    function isSuper() {
+      return isAdmin() && adminDoc().isSuper == true;
+    }
+
+    function hasPermission(perm) {
+      return isAdmin() && (
+        adminDoc().isSuper == true ||
+        (adminDoc().permissions != null && perm in adminDoc().permissions)
+      );
+    }
+
+    // ── 사용자 데이터 ──
+    // read: 본인 또는 admin
+    // create: 본인만 (신규 가입). 초기 필드값 하드코딩 검증으로 P0 취약점 차단
+    // update: 본인 (단, banned=true면 차단). admin 쓰기는 Functions(Admin SDK) 경유로 rules 우회
+    // delete: 금지
+    //
+    // [update 금지 필드 정책 — 2026-04-23 재설계]
+    // 금지 필드는 "위조 시 실제 금전 피해가 발생하는 필드"로 한정.
+    //   gem / lifetimeGemPurchased / stats.paidDownloadIds — 유료 결제 직결
+    //   stats.pointDownloadIds — 포인트 도안 가치 방어 (gem 도안의 1/4~1/2 가치)
+    //   banned — 운영 차단 유지
+    // badges / grade / point 는 랭킹/실적 시스템 부재로 위조 이득 없어 해제.
+    // (BadgeManager 가 클라에서 point/badges/grade 증감을 하므로 차단하면 시스템 마비)
+    // 향후 랭킹/실적 붙이면 badges/grade/point 도 추가 차단 검토.
+    match /users/{userId} {
+      allow read: if request.auth != null
+                  && (request.auth.uid == userId
+                      || exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+
+      // [P0 취약점 차단 — 2026-04-23]
+      // 신규 가입 시 공격자가 임의 필드값(point, paidDownloadIds 등)을 심어
+      // 모든 유료 콘텐츠 탈취 가능한 시나리오 차단.
+      // 웰컴 보너스 금액 등 변경 시 이 Rule도 함께 수정 필요.
+      // handleNewUser(src/firebase/auth.js)의 setDoc 값과 반드시 동기화.
+      allow create: if request.auth != null
+                    && request.auth.uid == userId
+                    // 금전/상태 필드는 초기값 고정
+                    && request.resource.data.point == 1500
+                    && request.resource.data.gem == 0
+                    && request.resource.data.banned == false
+                    && request.resource.data.badges == ['attend_1']
+                    && request.resource.data.grade == '초보자 (새싹 조수)'
+                    && request.resource.data.streak == 1
+                    && request.resource.data.totalLoginDays == 1
+                    // stats 내부 금전/실적 필드는 빈 배열/0
+                    && request.resource.data.stats.paidDownloadIds.size() == 0
+                    && request.resource.data.stats.pointDownloadIds.size() == 0
+                    && request.resource.data.stats.freeDownloadIds.size() == 0
+                    && request.resource.data.stats.adClicks == 0
+                    // lifetimeGemPurchased 는 Xsolla webhook이 처음 지급할 때 생성되는 필드.
+                    // 신규 가입 시점에 존재하면 공격자가 미리 심어놓은 것.
+                    && !('lifetimeGemPurchased' in request.resource.data.keys());
+
+      allow update: if request.auth != null
+                    && request.auth.uid == userId
+                    // 레거시 문서(banned 필드 없음) 호환: .get(key, default) 로 안전 접근
+                    && resource.data.get('banned', false) != true
+                    && !request.resource.data.diff(resource.data).affectedKeys()
+                        .hasAny(['gem', 'lifetimeGemPurchased', 'banned'])
+                    && (
+                      !('stats' in request.resource.data.diff(resource.data).affectedKeys())
+                      || (
+                        request.resource.data.stats.paidDownloadIds == resource.data.stats.paidDownloadIds
+                        && request.resource.data.stats.pointDownloadIds == resource.data.stats.pointDownloadIds
+                      )
+                    );
+      allow delete: if false;
+    }
+
+    // ── 결제 내역 (Admin SDK 전용 쓰기) ──
+    // read: 본인 구매 내역 또는 admin
+    // write: 금지 (Cloud Functions webhook 에서 Admin SDK로만 생성/갱신)
+    match /purchases/{invoiceId} {
+      allow read: if request.auth != null
+                  && (request.auth.uid == resource.data.uid || isAdmin());
+      allow write: if false;
+    }
+
+    // ── gem 상품 패키지 (상점 UI용) ──
+    // read: 누구나 (로그인 안 해도 상품 목록 표시 가능)
+    // write: content 권한 보유 admin만
+    match /gem_packages/{packageId} {
+      allow read: if true;
+      allow write: if hasPermission('content');
+    }
+
+    // ── 콘텐츠 (누구나 읽기 가능, 쓰기는 content 권한 보유 admin만) ──
+    match /content_items/{contentId} {
+      allow read: if true;
+      allow write: if hasPermission('content');
+    }
+
+    match /content_meta/{docId} {
+      allow read: if true;
+      allow write: if hasPermission('content');
+    }
+
+    // ── 관리자 목록 (관리자 본인만 읽기, 쓰기는 콘솔에서만) ──
+    match /admins/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    // ── 관리자 감사 로그 (super admin만 read, write는 Functions Admin SDK로만) ──
+    match /admin_logs/{logId} {
+      allow read: if isSuper();
+      allow write: if false;
+    }
+
+    // ── 광고 캠페인 (누구나 읽기, ad 권한 보유 admin만 쓰기) ──
+    match /ad_campaigns/{campaignId} {
+      allow read: if true;
+      allow write: if hasPermission('ad');
+    }
+
+    // ── 통계 / 로그 컬렉션 ──
+    // [2026-04-28] 클라 직쓰기 차단. 모든 통계는 RTDB analytics_buffer 경유로
+    // Cloud Functions doFlush()가 Admin SDK로 누적함. 어드민 대시보드 read만 허용.
+    // (admin.html, ad_dashboard.html, dashboardAdmin.html에서 read)
+    match /stats/{docId} {
+      allow read: if true;
+      allow write: if false;
+    }
+    match /stats_daily/{docId} {
+      allow read: if true;
+      allow write: if false;
+    }
+    match /stats_contents/{docId} {
+      allow read: if true;
+      allow write: if false;
+    }
+    match /campaign_stats/{docId} {
+      allow read: if true;
+      allow write: if false;
+    }
+    match /stats_content_daily/{docId} {
+      allow read: if true;
+      allow write: if false;
+    }
+  }
+}

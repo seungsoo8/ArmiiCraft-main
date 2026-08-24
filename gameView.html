@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/png" sizes="16x16" href="./src/assets/favicon-16x16.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="./src/assets/favicon-32x32.png">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="아르미 공작소 게임 상세보기. 무료 HTML5 미니게임을 브라우저에서 바로 플레이하세요.">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="게임 상세보기 - 아르미 공작소">
+    <meta property="og:description" content="무료 HTML5 미니게임을 브라우저에서 바로 플레이하세요.">
+    <meta property="og:image" content="https://assets.armiicraft.com/armii/og-image.webp">
+    <meta property="og:url" content="https://www.armiicraft.com/gameView.html">
+    <meta property="og:site_name" content="Armii Craft">
+    <meta name="twitter:card" content="summary_large_image">
+    <title>Game Details</title>
+    <link rel="canonical" href="https://www.armiicraft.com/gameView.html">
+    <link rel="preconnect" href="https://assets.armiicraft.com">
+    <link rel="dns-prefetch" href="https://assets.armiicraft.com">
+    <link rel="preconnect" href="https://securetoken.googleapis.com" crossorigin>
+    <link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin>
+    <link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin>
+    <link rel="preconnect" href="https://securepubads.g.doubleclick.net" crossorigin>
+    <script type="module" src="/src/main.js"></script>
+
+    <link rel="stylesheet" href="./css/common.css">
+    <link rel="stylesheet" href="css/gamelist.css">
+    <link rel="stylesheet" href="css/gameView.css">
+</head>
+
+<body class="game-theme">
+
+    <div class="container">
+        <div class="top-bar">
+            <button id="btnBackContainer" class="btn-home">
+                <span>⬅</span> <span id="btnBack">목록으로</span>
+            </button>
+        </div>
+
+        <div class="view-container">
+            <div class="game-header">
+                <h1 id="viewTitle" class="game-title">Loading...</h1>
+            </div>
+
+            <div class="view-media" id="viewMedia">
+            </div>
+
+            <div class="info-action-bar">
+                <div class="left-info">
+                    <span id="btnLikeGroup" class="badge-likes info-badge" style="cursor: pointer;">
+                        <span class="heart-icon">♥</span>
+                        <span id="viewLikes">0</span>
+                    </span>
+
+                    <span id="viewOrientation" class="badge-orientation">세로 모드</span>
+                </div>
+
+                <button id="btnPlayTop" class="btn-play-top">
+                    🎮 PLAY NOW
+                </button>
+            </div>
+
+            <div id="detailContainer" class="detail-container"></div>
+
+            <button id="btnPlayLarge" class="btn-play-large">
+                <span id="btnPlay">🎮 GAME START </span>
+            </button>
+        </div>
+    </div>
+
+    <div id="gameModal" class="game-modal">
+        <div class="game-top-bar">
+            <span id="gameModalTitle">Game Title</span>
+            <button class="btn-close-game" id="btnExit">EXIT</button>
+        </div>
+        <div class="game-frame-container">
+            <iframe id="gameFrame" class="game-frame" src=""></iframe>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initCS, initHomeButton, initFooter } from './src/main.js';
+        import { translations } from './data/locale.js';
+        import { gameDB } from './games/gameData.js';
+        import { getImgSrc } from './src/core.js';
+        import { rtdb } from './src/firebase/config.js';
+        import { ref, onValue, runTransaction } from 'firebase/database';
+
+        window.translations = translations; // getText()가 동작하도록 전역 할당
+
+        let currentGameId = null;
+        let currentItem = null;
+        let currentLang = localStorage.getItem('userLang') || 'ko';
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const params = new URLSearchParams(window.location.search);
+            currentGameId = params.get('id');
+
+            if (!currentGameId) {
+                alert("잘못된 접근입니다.");
+                location.href = 'gamelist.html';
+                return;
+            }
+
+            applyTranslations();
+
+            if (!gameDB || !gameDB[currentGameId]) {
+                alert("게임을 찾을 수 없습니다.");
+                location.href = 'gamelist.html';
+                return;
+            }
+
+            currentItem = gameDB[currentGameId];
+
+            renderDetails();
+
+            applyTranslations();
+
+            initLikeSystem();
+            initFooter();
+            initCS();
+            initHomeButton();
+
+            // Setup Static Event Listeners
+            const btnBackContainer = document.getElementById('btnBackContainer');
+            if (btnBackContainer) btnBackContainer.addEventListener('click', () => location.href = 'gamelist.html');
+
+            const btnLikeGroup = document.getElementById('btnLikeGroup');
+            if (btnLikeGroup) btnLikeGroup.addEventListener('click', clickLike);
+
+            const btnPlayTop = document.getElementById('btnPlayTop');
+            if (btnPlayTop) btnPlayTop.addEventListener('click', startGame);
+
+            const btnPlayLarge = document.getElementById('btnPlayLarge');
+            if (btnPlayLarge) btnPlayLarge.addEventListener('click', startGame);
+
+            const btnExit = document.getElementById('btnExit');
+            if (btnExit) btnExit.addEventListener('click', closeGame);
+
+            // Event delegation for youtube videos
+            document.body.addEventListener('click', (e) => {
+                const facade = e.target.closest('.video-facade');
+                if (facade && facade.dataset.videoId) {
+                    loadYoutube(facade, facade.dataset.videoId);
+                }
+            });
+        });
+
+        window.onLanguageChange = function (lang) {
+            currentLang = lang;
+            if (currentItem) renderDetails();
+        };
+
+        function initLikeSystem() {
+            if (!currentGameId) return;
+
+            const likeDisplay = document.getElementById('viewLikes');
+            const likeBtn = document.getElementById('btnLikeGroup');
+            const heartIcon = likeBtn.querySelector('.heart-icon');
+
+            const likedGames = JSON.parse(localStorage.getItem('liked_games') || "[]");
+            const isLiked = likedGames.includes(currentGameId);
+
+            if (isLiked) {
+                likeBtn.classList.add('active'); // 빨간색 활성화
+                heartIcon.innerText = '♥';
+            } else {
+                likeBtn.classList.remove('active');
+                heartIcon.innerText = '♡';
+            }
+
+            const unsubLikes = onValue(ref(rtdb, `games_likes/${currentGameId}`), (snapshot) => {
+                const count = snapshot.val() || 0;
+                if (likeDisplay) likeDisplay.innerText = count;
+            });
+            window.addEventListener('pagehide', () => unsubLikes(), { once: true });
+        }
+
+        // 좋아요 버튼 클릭 함수
+        function clickLike() {
+            if (!currentGameId) return;
+
+            const likeBtn = document.getElementById('btnLikeGroup');
+            const heartIcon = likeBtn.querySelector('.heart-icon');
+            const likeCountSpan = document.getElementById('viewLikes');
+
+            let likedGames = JSON.parse(localStorage.getItem('liked_games') || "[]");
+            const isAlreadyLiked = likedGames.includes(currentGameId);
+            let currentCount = parseInt(likeCountSpan.innerText) || 0;
+
+            if (isAlreadyLiked) {
+                likedGames = likedGames.filter(id => id !== currentGameId);
+                likeBtn.classList.remove('active');
+                heartIcon.innerText = '♡';
+                runTransaction(ref(rtdb, `games_likes/${currentGameId}`), (current) => {
+                    return (current || 0) > 0 ? (current - 1) : 0;
+                });
+            } else {
+                likedGames.push(currentGameId);
+                likeBtn.classList.add('active');
+                heartIcon.innerText = '♥';
+                runTransaction(ref(rtdb, `games_likes/${currentGameId}`), (current) => {
+                    return (current || 0) + 1;
+                }).then(() => showToast(getText('msgLikeSent') || "좋아요를 보냈습니다!"));
+            }
+            localStorage.setItem('liked_games', JSON.stringify(likedGames));
+        }
+
+        function renderDetails() {
+            // 제목
+            const title = (currentItem.title && currentItem.title[currentLang]) ? currentItem.title[currentLang] : "Game";
+            document.getElementById('viewTitle').innerText = title;
+            document.getElementById('gameModalTitle').innerText = title;
+
+            // 미디어
+            const mediaBox = document.getElementById('viewMedia');
+            let youtubeUrl = currentItem.youtube ? (currentItem.youtube[currentLang] || currentItem.youtube['ko']) : null;
+            if (youtubeUrl) {
+                // 2. 일반 주소를 embed 주소로 변환 (필수)
+                let videoId = "";
+                if (youtubeUrl.includes("youtu.be/")) {
+                    videoId = youtubeUrl.split("youtu.be/")[1].split("?")[0];
+                } else if (youtubeUrl.includes("v=")) {
+                    videoId = youtubeUrl.split("v=")[1].split("&")[0];
+                }
+
+                const embedUrl = `https://www.youtube.com/embed/${videoId}`;
+                mediaBox.innerHTML = `
+            <div class="video-facade" data-video-id="${videoId}" style="cursor:pointer; position:relative; width:100%; height:100%;">
+                <div class="skeleton-box" style="width:100%; height:100%; border-radius:15px; overflow:hidden;">
+                    <img src="${getImgSrc(currentItem.img)}" alt="video thumbnail" class="lazy-img" onload="onImgLoaded(this)" style="width:100%; height:100%; object-fit:cover;">
+                </div>
+                <div class="play-button" style="position:absolute; top:50%; left:50%; transform:translate(-50%, -50%); font-size:50px; color:white; text-shadow: 0 0 10px rgba(0,0,0,0.5);">
+                    ▶
+                </div>
+            </div>`;
+            } else {
+                // 영상이 없으면 썸네일 표시
+                mediaBox.innerHTML = `
+                <div class="skeleton-box" style="width:100%; height:100%; border-radius:15px; overflow:hidden;">
+                    <img src="${getImgSrc(currentItem.img)}" alt="game thumb" class="lazy-img" onload="onImgLoaded(this)" style="width:100%; height:100%; object-fit:cover;">
+                </div>`;
+            }
+
+            // 가로/세로 모드 텍스트
+            const orientationKey = (currentItem.orientation === 'portrait') ? 'lblPortrait' : 'lblLandscape';
+            const orientationEl = document.getElementById('viewOrientation');
+            if (orientationEl) {
+                orientationEl.innerText = getText(orientationKey) || ((currentItem.orientation === 'portrait') ? "세로 모드" : "가로 모드");
+            }
+
+            // 상세 설명 렌더링
+            const detailContainer = document.getElementById('detailContainer');
+            detailContainer.innerHTML = "";
+
+            if (currentItem.details && currentItem.details.length > 0) {
+                currentItem.details.forEach(item => {
+                    const itemText = (item.desc && item.desc[currentLang]) ? item.desc[currentLang] : "";
+
+                    let imgSrc = "";
+                    if (item.img) {
+                        imgSrc = getImgSrc(item.img);
+                    }
+
+                    const html = `
+                    <div class="detail-item">
+                        ${imgSrc ? `<div class="skeleton-box" style="border-radius:10px; margin-bottom:15px; line-height:0;"><img src="${imgSrc}" alt="detail image" class="lazy-img" loading="lazy" onload="onImgLoaded(this)" style="width:100%; margin-bottom:0;"></div>` : ''}
+                        ${itemText ? `<p>${itemText}</p>` : ''}
+                    </div>
+                `;
+                    detailContainer.insertAdjacentHTML('beforeend', html);
+                });
+            } else {
+                const defaultMsg = getText('msgDefaultDesc') || "재미있는 게임입니다!";
+                detailContainer.innerHTML = `<div class="detail-item"><p>${defaultMsg}</p></div>`;
+            }
+        }
+
+        // 게임 시작 (모달)
+        function startGame() {
+            if (!currentItem.gameUrl) {
+                alert(getText('msgNoGame') || "게임 파일이 없습니다.");
+                return;
+            }
+            document.getElementById('gameFrame').src = currentItem.gameUrl;
+            document.getElementById('gameModal').style.display = 'flex';
+        }
+
+        function closeGame() {
+            document.getElementById('gameModal').style.display = 'none';
+            document.getElementById('gameFrame').src = "";
+        }
+
+        function applyTranslations() {
+            const setTxt = (id, key) => {
+                const el = document.getElementById(id);
+                if (el) el.innerText = getText(key) || el.innerText;
+            };
+            setTxt('btnBack', 'btnBack');
+            setTxt('btnPlay', 'btnPlay');
+            setTxt('btnExit', 'btnExit');
+
+            // 가로/세로 모드 텍스트 (renderDetails 이후에 재번역)
+            if (currentItem) {
+                const orientationKey = (currentItem.orientation === 'portrait') ? 'lblPortrait' : 'lblLandscape';
+                setTxt('viewOrientation', orientationKey);
+            }
+        }
+
+        function loadYoutube(container, videoId) {
+            // 클릭된 영역을 실제 iframe으로 교체
+            container.parentElement.innerHTML = `
+        <iframe 
+            src="https://www.youtube.com/embed/${videoId}?autoplay=1" 
+            frameborder="0" 
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+            allowfullscreen 
+            style="width:100%; height:100%; aspect-ratio: 16/9;">
+        </iframe>`;
+        }
+    </script>
+
+</body>
+
+</html>

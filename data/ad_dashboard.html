@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>광고주 리포트 - Armii Ad Center</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #FF8080;
+            --bg: #f4f6f9;
+            --card: #ffffff;
+        }
+
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background: var(--bg);
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        /* 카드 공통 */
+        .card {
+            background: var(--card);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px;
+        }
+
+        /* 상단 지표 */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        @media (min-width: 600px) {
+            .stats-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        .stat-box {
+            background: #ffffff;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            border: 1px solid #f0f0f0;
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: #777;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        .stat-num {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #333;
+            margin: 5px 0;
+        }
+
+        .text-primary {
+            color: var(--primary);
+        }
+
+        /* 지역별 통계 테이블 (New!) */
+        .region-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            font-size: 0.9rem;
+        }
+
+        .region-table th {
+            text-align: left;
+            background: #f8f9fa;
+            padding: 8px;
+            color: #555;
+            border-bottom: 2px solid #eee;
+        }
+
+        .region-table td {
+            padding: 8px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .bar-bg {
+            background: #eee;
+            height: 6px;
+            border-radius: 3px;
+            width: 100px;
+            display: inline-block;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            background: var(--primary);
+            height: 100%;
+            display: block;
+        }
+
+        /* 유틸리티 */
+        .hidden {
+            display: none;
+        }
+
+        .badge {
+            background: #eee;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.8rem;
+        }
+
+        .badge.active {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .btn-refresh {
+            cursor: pointer;
+            border: 1px solid #ddd;
+            background: #fff;
+            border-radius: 20px;
+            padding: 5px 10px;
+        }
+    </style>
+
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore-compat.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script type="module" src="/src/main.js"></script>
+</head>
+
+<body>
+
+    <div class="container">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+            <h1 style="margin:0; font-size:1.4rem;">📊 광고 성과 리포트</h1>
+            <div>
+                <span id="lastUpdate" style="color:#666; font-size:0.9rem; font-weight:bold;"></span>
+                <button class="btn-refresh" onclick="fetchData()">🔄데이터 갱신</button>
+            </div>
+        </div>
+
+        <div id="loading" style="text-align:center; padding:50px;">로딩 중...</div>
+
+        <div id="dashboard" class="hidden">
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div class="stat-label">총 노출 (Views)</div>
+                    <div class="stat-num" id="totalViews">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">총 클릭 (Clicks)</div>
+                    <div class="stat-num text-primary" id="totalClicks">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">클릭률 (CTR)</div>
+                    <div class="stat-num" id="ctrValue">0%</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">상태</div>
+                    <div class="stat-num" style="font-size:1rem; margin-top:15px;">
+                        <span id="statusBadge" class="badge">-</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>📈 일별 클릭 추이</h3>
+                <div style="height: 250px;">
+                    <canvas id="clickChart"></canvas>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>🌍 지역별 반응 (Top Regions)</h3>
+                <div id="regionList">
+                    <p style="color:#888; text-align:center;">지역 데이터가 없습니다.</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>ℹ️ 캠페인 정보</h3>
+
+                <table class="region-table" style="margin-bottom: 20px;">
+                    <tr>
+                        <th style="width: 100px;">스폰서명</th>
+                        <td id="campSponsor" style="font-weight:bold;">-</td>
+                    </tr>
+                    <tr>
+                        <th style="width: 100px;">캠페인명</th>
+                        <td id="campTitle" style="font-weight:bold;">-</td>
+                    </tr>
+                    <tr>
+                        <th>기간</th>
+                        <td id="campPeriod" style="color:#666;">-</td>
+                    </tr>
+                    <tr>
+                        <th>타겟국가</th>
+                        <td id="campCountries" style="color:#666;">-</td>
+                    </tr>
+                    <tr>
+                        <th>타겟콘텐츠</th>
+                        <td id="campContents" style="color:#666;">-</td>
+                    </tr>
+                    <tr>
+                        <th>ID</th>
+                        <td id="campId" style="color:#aaa; font-size: 0.8rem;">-</td>
+                    </tr>
+                </table>
+
+                <div>
+                    <p style="font-size: 0.9rem; color: #888; margin-bottom: 8px;">📺 송출 이미지 미리보기 (Safe Zone 적용)</p>
+                    <div style="
+                    width: 100%; 
+                    max-width: 500px; /* 너무 크면 부담스러우니 적당히 */
+                    aspect-ratio: 2 / 1; /* 2:1 비율 고정 */
+                    background: #f0f0f0; 
+                    border-radius: 10px; 
+                    overflow: hidden; 
+                    border: 1px solid #ddd;
+                ">
+                        <img id="campImg" src="" alt="광고 이미지" style="
+                        width: 100%; 
+                        height: 100%; 
+                        object-fit: cover; /* 꽉 채우기 */
+                        object-position: center; /* 중앙 정렬 */
+                        display: block;
+                    ">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { db } from '../src/firebase/config.js';
+        import { doc, getDoc, collection, query, where, getDocs } from "firebase/firestore";
+
+        let myChart = null;
+
+        window.addEventListener('load', () => {
+            fetchData();
+        });
+
+        window.fetchData = fetchData;
+
+        async function fetchData() {
+            const params = new URLSearchParams(window.location.search);
+            const campId = params.get('id');
+
+            // [방어 코드] ID가 없으면 아예 요청을 보내지 않음 (400 에러 방지)
+            if (!campId) {
+                document.getElementById('loading').innerText = "⚠️ 잘못된 접근: URL에 ID가 없습니다.";
+                return;
+            }
+
+            document.getElementById('loading').classList.remove('hidden');
+            document.getElementById('dashboard').classList.add('hidden');
+
+            try {
+                // 1. 캠페인 정보 가져오기
+                const campDoc = await getDoc(doc(db, 'ad_campaigns', campId));
+                if (!campDoc.exists()) {
+                    document.getElementById('loading').innerText = "❌ 캠페인을 찾을 수 없습니다.";
+                    return;
+                }
+                const campData = campDoc.data();
+                campData.id = campDoc.id;
+
+                // 2. 통계 데이터 가져오기 (400 에러 발생 지점 체크)
+                // 여기서 campId가 undefined면 400 에러남 -> 위에서 막음
+                const statsSnapshot = await getDocs(query(collection(db, 'campaign_stats'), where('campaignId', '==', campId)));
+
+                let totalClicks = 0;
+                let totalViews = 0;
+                let dailyData = {};
+                let regionAgg = {}; // 지역별 합계를 저장할 객체
+
+                statsSnapshot.forEach(doc => {
+                    const data = doc.data();
+
+                    // (1) 전체 합계 계산 (문서 루트 필드 사용)
+                    // 만약 루트에 값이 없으면 regionStats를 다 더해야 함
+                    let docClicks = data.clicks || 0;
+                    let docViews = data.views || 0;
+
+                    // (2) 지역별 데이터(Map) 파싱  핵심!
+                    if (data.regionStats) {
+                        // 예: regionStats = { "KR": {clicks: 10...}, "US": {clicks: 5...} }
+                        for (const [region, stats] of Object.entries(data.regionStats)) {
+                            if (!regionAgg[region]) regionAgg[region] = { clicks: 0, views: 0 };
+
+                            // 안전하게 숫자 변환
+                            const rClicks = Number(stats.clicks) || 0;
+                            const rViews = Number(stats.views) || 0;
+
+                            regionAgg[region].clicks += rClicks;
+                            regionAgg[region].views += rViews;
+
+                            // 혹시 루트에 값이 없으면 여기서 더해줌 (데이터 정합성 보장)
+                            if (!data.clicks) docClicks += rClicks;
+                            if (!data.views) docViews += rViews;
+                        }
+                    }
+
+                    totalClicks += docClicks;
+                    totalViews += docViews;
+
+                    // (3) 차트용 일별 데이터
+                    const date = data.date;
+                    if (!dailyData[date]) dailyData[date] = { clicks: 0 };
+                    dailyData[date].clicks += docClicks;
+                });
+
+                renderDashboard(campData, totalClicks, totalViews, dailyData, regionAgg);
+
+                const now = new Date();
+                document.getElementById('lastUpdate').innerText = now.toLocaleTimeString();
+
+            } catch (e) {
+                console.error(e);
+                document.getElementById('loading').innerHTML = `
+                ❌ 데이터 로드 실패<br>
+                <small>${e.message}</small><br>
+                <small style="color:#aaa;">(400 에러라면 URL의 ?id= 값을 확인하세요)</small>
+            `;
+            }
+        }
+
+        function renderDashboard(info, totalClicks, totalViews, dailyData, regionAgg) {
+            let ctr = totalViews > 0 ? ((totalClicks / totalViews) * 100).toFixed(2) : 0;
+
+            document.getElementById('loading').classList.add('hidden');
+            document.getElementById('dashboard').classList.remove('hidden');
+
+            // 기본 수치
+            document.getElementById('totalViews').innerText = totalViews.toLocaleString();
+            document.getElementById('totalClicks').innerText = totalClicks.toLocaleString();
+            document.getElementById('ctrValue').innerText = ctr + "%";
+
+            // 캠페인 정보
+            document.getElementById('campSponsor').innerText = info.sponsor || "-";
+            document.getElementById('campTitle').innerText = info.title;
+            document.getElementById('campId').innerText = info.id;
+            const countries = info.targetCountry || [];
+            document.getElementById('campCountries').innerText = countries.join(", ");
+            const tIds = info.targetIds || ['ALL'];
+            document.getElementById('campContents').innerText = tIds.join(", ");
+            const formatDate = (ts) => ts?.seconds ? new Date(ts.seconds * 1000).toLocaleDateString() : '-';
+            document.getElementById('campPeriod').innerText = `${formatDate(info.startDate)} ~ ${formatDate(info.endDate)}`;
+
+
+            if (info.imageUrl) {
+                let imgSrc = "";
+                if (typeof info.imageUrl === 'string') {
+                    imgSrc = info.imageUrl; // 옛날 데이터 (문자열)
+                } else if (info.imageUrl && info.imageUrl['default']) {
+                    imgSrc = info.imageUrl['default']; // 요즘 데이터 (객체)
+                } else {
+                    // default도 없으면 아무거나 첫 번째 것
+                    imgSrc = info.imageUrl ? Object.values(info.imageUrl)[0] : "";
+                }
+
+                document.getElementById('campImg').src = imgSrc;
+                document.getElementById('campImg').style.display = 'block';
+            } else {
+                document.getElementById('campImg').style.display = 'none';
+            }
+
+            const badge = document.getElementById('statusBadge');
+            badge.innerText = info.isActive ? "진행 중" : "종료됨";
+            badge.className = info.isActive ? "badge active" : "badge";
+
+            const regions = Object.keys(regionAgg).sort((a, b) => regionAgg[b].clicks - regionAgg[a].clicks); // 클릭 많은 순
+
+            if (regions.length > 0) {
+                let html = `<table class="region-table"><tr><th>지역(국가)</th><th>클릭수</th><th>비중</th></tr>`;
+                regions.forEach(r => {
+                    const rClicks = regionAgg[r].clicks;
+                    const percent = totalClicks > 0 ? ((rClicks / totalClicks) * 100).toFixed(1) : 0;
+
+                    html += `
+                    <tr>
+                        <td style="font-weight:bold;">${r}</td>
+                        <td>${rClicks.toLocaleString()}</td>
+                        <td>
+                            <div style="display:flex; align-items:center; gap:5px;">
+                                <div class="bar-bg"><span class="bar-fill" style="width:${percent}%"></span></div>
+                                <span style="font-size:0.8rem; color:#666;">${percent}%</span>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                });
+                html += `</table>`;
+                document.getElementById('regionList').innerHTML = html;
+            } else {
+                document.getElementById('regionList').innerHTML = `<p style="color:#888; text-align:center; padding:10px;">지역별 상세 데이터가 없습니다.</p>`;
+            }
+
+            // 차트
+            const ctx = document.getElementById('clickChart').getContext('2d');
+            const sortedDates = Object.keys(dailyData).sort();
+            const dataValues = sortedDates.map(d => dailyData[d].clicks);
+
+            if (myChart) myChart.destroy();
+            myChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: sortedDates,
+                    datasets: [{
+                        label: '클릭수',
+                        data: dataValues,
+                        borderColor: '#FF8080',
+                        backgroundColor: 'rgba(255, 128, 128, 0.1)',
+                        borderWidth: 2,
+                        tension: 0.3,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: { y: { beginAtZero: true } },
+                    plugins: { legend: { display: false } }
+                }
+            });
+        }
+    </script>
+
+</body>
+
+</html>

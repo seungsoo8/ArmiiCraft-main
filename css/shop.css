@@ -1,0 +1,669 @@
+/* ========================================
+   shop.html 전용 스타일 (Gem 충전 상점)
+======================================== */
+
+.shop-container {
+    max-width: 1200px;
+    padding: 0 20px 80px;
+    box-sizing: border-box;
+}
+
+.shop-container #headerArea {
+    margin-bottom: 20px;
+}
+
+.shop-main {
+    display: block;
+}
+
+/* ── 상단 타이틀 & 잔액 ── */
+.shop-header {
+    text-align: center;
+    padding: 20px 16px 8px;
+}
+
+.shop-title {
+    font-family: 'M PLUS Rounded 1c', 'NanumSquareRound', sans-serif;
+    font-size: 1.9rem;
+    font-weight: 800;
+    color: var(--body-text-primary);
+    margin: 0 0 10px;
+    letter-spacing: 0.02em;
+    /* 자체 행 점유(block flex) → shop-balance 가 자연스럽게 다음 줄로. */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.shop-title-icon {
+    width: 44px;
+    height: 44px;
+    object-fit: contain;
+    vertical-align: middle;
+}
+
+.shop-balance {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #fff;
+    border: 1px solid #f0e8ff;
+    border-radius: var(--radius-pill);
+    padding: 8px 18px;
+    margin: 0;
+    box-shadow: 0 2px 10px rgba(120, 90, 200, 0.06);
+    font-size: 0.95rem;
+    color: var(--body-text-primary);
+}
+
+.shop-balance-label {
+    color: #888;
+    font-weight: 600;
+}
+
+.shop-balance-icon {
+    width: 22px;
+    height: 22px;
+    object-fit: contain;
+}
+
+.shop-balance-value {
+    font-weight: 800;
+    color: #5f41a5;
+}
+
+/* ── 패키지 그리드 ── */
+.shop-packages {
+    margin-top: 22px;
+}
+
+.package-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px;
+    padding: 0 4px;
+    /* align-items 기본값(stretch) 유지 → 같은 row 카드들 자동 동일 높이 */
+}
+
+.package-skeleton {
+    height: 260px;
+    border-radius: var(--radius-card);
+    background: linear-gradient(90deg, #f4f0ff 25%, #eee6ff 50%, #f4f0ff 75%);
+    background-size: 400px 100%;
+    animation: pkgShimmer 1.3s ease-in-out infinite;
+}
+
+@keyframes pkgShimmer {
+    0% {
+        background-position: -400px 0;
+    }
+
+    100% {
+        background-position: 400px 0;
+    }
+}
+
+.package-empty {
+    grid-column: 1 / -1;
+    padding: 40px 16px;
+    text-align: center;
+    color: #888;
+    font-size: 0.95rem;
+}
+
+/* ── 패키지 카드 ── */
+.package-card {
+    position: relative;
+    overflow: visible !important;
+    /* 라벨/스파클 카드 밖으로 잘 보이도록 보장 */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 24px 18px 20px;
+    height: 100%;
+    background: #fff;
+    border: 2px solid #f0e8ff;
+    border-radius: var(--radius-card);
+    box-shadow: 0 4px 14px rgba(120, 90, 200, 0.08);
+    cursor: pointer;
+    text-align: center;
+    font-family: inherit;
+    color: var(--body-text-primary);
+    transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.package-card:hover,
+.package-card:focus-visible {
+    transform: translateY(-2px);
+    border-color: #d9c7ff;
+    box-shadow: 0 8px 20px rgba(120, 90, 200, 0.14);
+    outline: none;
+}
+
+.package-card:focus-visible {
+    outline: 3px solid #aa8cf4;
+    outline-offset: 2px;
+}
+
+.package-card.popular {
+    border-color: #ffc6d4;
+    background: linear-gradient(180deg, #fff7fa 0%, #fff 60%);
+}
+
+.package-card.best_value {
+    border-color: #ffda8f;
+    background: linear-gradient(180deg, #fffaea 0%, #fff 60%);
+}
+
+/* ── 라벨 배지 — "카드에 매달린 태그" 느낌 ── */
+.package-label {
+    position: absolute;
+    top: -10px;
+    /* 카드 위로 띄움 */
+    display: inline-flex;
+    align-items: center;
+    /* 좌측에 아이콘이 절반 걸쳐있으므로 padding-left 넉넉히 */
+    padding: 5px 14px;
+    font-size: 12px;
+    line-height: 1;
+    /* 텍스트 라인 박스 군더더기 제거 */
+    font-weight: 700;
+    border-radius: 14px;
+    white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    z-index: 2;
+    /* 기본 카드(라벨 미사용) 대비 fallback — 실사용은 .hot / .best 분기 */
+    background: #5f41a5;
+    color: #fff;
+}
+
+/* 라벨 텍스트 — 부모 12/700 보다 살짝 슬림하게 */
+.package-label-text {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    padding-left: 6px;          /* 좌측 아이콘과 살짝 떨어지게 */
+}
+
+/* 아이콘은 라벨 좌측 가장자리에 펜던트처럼 — 절반은 밖, 절반은 안 */
+.package-label-icon {
+    position: absolute;
+    top: 50%;
+    left: -18.47px;
+    /* width(36.94) / 2 → 절반 바깥 */
+    transform: translateY(-50%);
+    width: 36.94px;
+    height: 42.93px;
+    object-fit: contain;
+    pointer-events: none;
+}
+
+/* "가장 인기" — 좌측 상단, 핑크 그라데이션 */
+.package-label.hot {
+    left: 16px;
+    background: linear-gradient(135deg, #FF5C8A 0%, #FF8FB1 100%);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(255, 92, 138, 0.35);
+}
+
+/* "최고혜택" — 우측 상단, 시안 솔리드 */
+.package-label.best {
+    left: 16px;
+    background: #0ac5db;
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(10, 197, 219, 0.4);
+}
+
+/* ── 스파클 장식 (popular / best_value 전용) ── */
+.sparkle-group {
+    position: absolute;
+    inset: 0;
+    overflow: visible;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.sparkle {
+    position: absolute;
+    pointer-events: none;
+    /* TODO: ic_sparkle.webp 자산 추가 필요 (디자이너) */
+    -webkit-mask-image: url('../src/assets/ic_sparkle.webp');
+    mask-image: url('../src/assets/ic_sparkle.webp');
+    -webkit-mask-size: contain;
+    mask-size: contain;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+    animation: sparkle-float 2s ease-in-out infinite;
+}
+
+.sparkle-group .sparkle:nth-child(2) {
+    animation-delay: 0.4s;
+}
+
+.sparkle-group .sparkle:nth-child(3) {
+    animation-delay: 0.8s;
+}
+
+/* popular 카드 (핑크 톤) */
+.package-card.popular .sparkle-1 {
+    top: 15px;
+    right: 95px;
+    width: 12px;
+    height: 12px;
+    background-color: #ffa3da;
+}
+
+.package-card.popular .sparkle-2 {
+    top: 30px;
+    left: 75px;
+    width: 16px;
+    height: 16px;
+    background-color: #ffa3da;
+}
+
+.package-card.popular .sparkle-3 {
+    top: 55px;
+    right: 70px;
+    width: 20px;
+    height: 20px;
+    background-color: #ffa3da;
+}
+
+/* best_value 카드 (옐로우 톤) */
+.package-card.best_value .sparkle-1 {
+    top: 15px;
+    right: 85px;
+    width: 12px;
+    height: 12px;
+    background-color: #ffbc8a;
+}
+
+.package-card.best_value .sparkle-2 {
+    top: 30px;
+    left: 65px;
+    width: 16px;
+    height: 16px;
+    background-color: #ffbc8a;
+}
+
+.package-card.best_value .sparkle-3 {
+    top: 55px;
+    right: 60px;
+    width: 20px;
+    height: 20px;
+    background-color: #ffbc8a;
+}
+
+@keyframes sparkle-float {
+
+    0%,
+    100% {
+        opacity: 0.6;
+        transform: translateY(0) scale(1);
+    }
+
+    50% {
+        opacity: 1;
+        transform: translateY(-3px) scale(1.1);
+    }
+}
+
+/* 카드 컨텐츠는 스파클 위 레이어 */
+.package-icon,
+.package-amount,
+.package-unit,
+.package-detail,
+.package-price,
+.package-cta {
+    position: relative;
+    z-index: 1;
+}
+
+.package-icon {
+    display: block;
+    margin-top: 4px;
+    object-fit: contain;
+    /* width/height 는 shop.js 에서 tier별 인라인 지정 */
+}
+
+.package-amount {
+    font-size: 2rem;
+    font-weight: 900;
+    color: #5f41a5;
+    line-height: 1.1;
+    font-family: 'M PLUS Rounded 1c', 'NanumSquareRound', sans-serif;
+}
+
+.package-unit {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #B0A8C9;
+    /* 연한 회색-보라 */
+    letter-spacing: 0.05em;
+    margin-top: -2px;
+}
+
+/* ── 기본/보너스 라인 — 가격 바로 위에 붙도록 ── */
+.package-detail {
+    margin-top: auto;
+    /* flex column 끝까지 밀어내려서 가격에 인접 */
+    margin-bottom: 4px;
+    font-weight: 700;
+    font-size: 13px;
+    line-height: 1.3;
+}
+
+.package-detail .base {
+    color: #4A3F6B;
+}
+
+.package-detail .bonus {
+    color: #FF6B9D;
+    /* 보너스 강조 — popular 카드와 톤 통일 */
+    margin-left: 0;
+    /* base 와 시각적으로 붙도록 */
+}
+
+.package-card.best_value .package-detail .bonus {
+    color: #E8A82B;
+    /* 옐로우 카드는 보너스 색도 골드 톤 */
+}
+
+.package-price {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: var(--body-text-primary);
+}
+
+/*
+ * 구매 CTA: common.css 의 .btn-md + .btn-card 규약을 재현.
+ * (<span> 이라 .btn-* 직접 적용 불가 → 동일 스타일 로컬 선언)
+ */
+.package-cta {
+    margin-top: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 40px;
+    padding: 0 20px;
+    box-sizing: border-box;
+    background-color: var(--btn-primary-btn-primary);
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    border: none;
+    border-radius: var(--radius-card);
+    box-shadow: 0 4px 0 var(--btn-primary-btn-primary-shadow);
+    transition: transform 0.1s, box-shadow 0.1s;
+}
+
+.package-card:hover .package-cta,
+.package-card:focus-visible .package-cta {
+    box-shadow: 0 6px 0 var(--btn-primary-btn-primary-shadow);
+    transform: translateY(-2px);
+}
+
+.package-card:active .package-cta {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 var(--btn-primary-btn-primary-shadow);
+}
+
+.package-card[disabled] .package-cta,
+.package-card.is-disabled .package-cta {
+    opacity: 0.5;
+    filter: saturate(0.4);
+    box-shadow: none;
+    transform: none;
+    pointer-events: none;
+}
+
+/* ── 안내 섹션 ── */
+.shop-notice {
+    margin-top: 34px;
+    padding: 20px 22px;
+    background: #fbfaff;
+    border: 1px solid #eee6ff;
+    border-radius: var(--radius-card);
+}
+
+.shop-notice-title {
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--body-text-primary);
+    margin: 0 0 10px;
+}
+
+.shop-notice ul {
+    margin: 0;
+    padding-left: 20px;
+}
+
+.shop-notice li {
+    font-size: 0.88rem;
+    color: #666;
+    line-height: 1.7;
+}
+
+/* ── 반응형: 모바일 ── */
+@media (max-width: 640px) {
+    .shop-container {
+        padding: 0 14px 60px;
+    }
+
+    .shop-title {
+        font-size: 1.6rem;
+    }
+
+    .shop-title-icon {
+        width: 36px;
+        height: 36px;
+    }
+
+    .package-grid {
+        grid-template-columns: repeat(2, 1fr);
+        /* row-gap 넉넉히: 라벨이 카드 위로 16px 뜨므로 row 28 / col 10 분리 */
+        gap: 28px 10px;
+    }
+
+    .package-card {
+        padding: 20px 12px 16px;
+    }
+
+    .package-amount {
+        font-size: 1.7rem;
+    }
+
+    .package-price {
+        font-size: 1rem;
+    }
+
+    .package-cta {
+        height: 38px;
+        font-size: 0.95rem;
+        padding: 0 14px;
+    }
+}
+
+@media (max-width: 380px) {
+    .package-grid {
+        grid-template-columns: 1fr;
+        gap: 24px;
+        /* 단일 컬럼 — 카드 사이 충분히 띄움 */
+    }
+
+    .package-card {
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: flex-start;
+        align-items: center;
+        text-align: left;
+        padding: 18px 14px;
+        gap: 10px 12px;
+    }
+
+    .package-label {
+        position: static;
+        order: -1;
+        align-self: flex-start;
+    }
+
+    .sparkle-group {
+        display: none;
+        /* 좁은 단일 행 레이아웃에서는 스파클 생략 */
+    }
+
+    .package-icon {
+        flex: 0 0 auto;
+    }
+
+    .package-amount {
+        flex: 0 0 auto;
+    }
+
+    .package-unit {
+        flex: 0 0 auto;
+    }
+
+    .package-detail {
+        flex-basis: 100%;
+        margin: 0;
+    }
+
+    .package-price {
+        margin-left: auto;
+    }
+
+    .package-cta {
+        flex-basis: 100%;
+        margin-top: 6px;
+    }
+}
+
+/* ── 성인 확인 모달 (Xsolla 결제 직전) ── */
+.adult-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+.adult-modal-overlay.show {
+    display: flex;
+    animation: adultFadeIn 0.18s ease-out;
+}
+
+.adult-modal {
+    background: #fff;
+    border-radius: 18px;
+    padding: 28px 24px 20px;
+    max-width: 360px;
+    width: 100%;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+    text-align: center;
+    box-sizing: border-box;
+    font-family: inherit;
+}
+
+.adult-modal-title {
+    margin: 0 0 8px;
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: var(--body-text-primary);
+}
+
+.adult-modal-desc {
+    margin: 0 0 14px;           /* 환불 박스가 아래 붙으므로 간격 약간 줄임 */
+    font-size: 0.92rem;
+    color: #666;
+    line-height: 1.5;
+}
+
+/* 환불 정책 사전 고지 박스 */
+.adult-modal-refund {
+    background: #f5f5f7;
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin: 0 0 16px;
+    text-align: left;
+}
+
+.adult-modal-refund-title {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #d33;                /* 환불은 주의 환기용이므로 약간 붉은 톤 */
+    margin: 0 0 6px;
+}
+
+.adult-modal-refund-desc {
+    font-size: 0.85rem;
+    color: #555;
+    line-height: 1.5;
+    margin: 0 0 8px;
+}
+
+.adult-modal-refund-link {
+    display: inline-block;
+    font-size: 0.85rem;
+    color: var(--btn-primary-btn-primary, #815bdc);
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.adult-modal-refund-link:hover {
+    opacity: 0.8;
+}
+
+.adult-modal-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.adult-modal-btn {
+    flex: 1;
+    height: 44px;
+    border: none;
+    border-radius: 12px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    transition: filter 0.15s, transform 0.1s;
+}
+
+.adult-modal-btn:active {
+    transform: translateY(1px);
+}
+
+.adult-modal-btn.no {
+    background: #f0eef9;
+    color: #555;
+}
+
+.adult-modal-btn.no:hover {
+    filter: brightness(0.96);
+}
+
+.adult-modal-btn.yes {
+    background: var(--btn-primary-btn-primary, #5f41a5);
+    color: #fff;
+}
+
+.adult-modal-btn.yes:hover {
+    filter: brightness(1.05);
+}
+
+@keyframes adultFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}

@@ -1,0 +1,49 @@
+# Dependencies
+node_modules/
+
+# Package lock (선택사항 - 팀 작업이면 지우세요)
+# package-lock.json
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Logs
+*.log
+*_log.txt
+npm-debug.log*
+
+# Environment
+.env
+.env.local
+
+# Build output
+dist/
+
+# Firebase service account (NEVER commit)
+scripts/serviceAccount.json
+**/serviceAccount*.json
+
+# Firebase CLI / Emulator
+.firebase/
+emulator-data/
+firebase-export-*/
+firestore-debug.log
+firebase-debug.log
+ui-debug.log
+pubsub-debug.log
+database-debug.log
+
+# Phase rollback backups (local-only, do not commit)
+*.backup.phase*
+
+# Local-only files
+.claude/
+devNote
+admins_backup_before_migrate.txt
+docs/PORTONE_MIGRATION_REPORT.html
+docs/PORTONE_MIGRATION_SUMMARY.html

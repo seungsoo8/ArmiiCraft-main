@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/png" sizes="16x16" href="./src/assets/favicon-16x16.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="./src/assets/favicon-32x32.png">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="프린트해서 바로 만드는 페이퍼크래프트, 페이퍼돌, 포토카드 무료 도안! 아이부터 어른까지 즐기는 종이공작 템플릿을 지금 다운로드하세요.">
+    <meta name="keywords" content="페이퍼크래프트,종이공작,무료도안,페이퍼돌,포토카드,paper craft,free template,printable">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="아르미 공작소 - 세상의 모든 귀여운 도안">
+    <meta property="og:description" content="프린트해서 바로 만드는 페이퍼크래프트, 페이퍼돌, 포토카드 무료 도안! 지금 다운로드하세요.">
+    <meta property="og:image" content="https://assets.armiicraft.com/armii/og-image.webp">
+    <meta property="og:url" content="https://www.armiicraft.com/">
+    <meta property="og:site_name" content="Armii Craft">
+    <meta name="twitter:card" content="summary_large_image">
+    <title>아르미 공작소 - 세상의 모든 귀여운 도안 | Armii Craft</title>
+    <link rel="canonical" href="https://www.armiicraft.com/">
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "WebSite",
+                "name": "아르미 공작소",
+                "alternateName": "Armii Craft",
+                "url": "https://www.armiicraft.com/",
+                "description": "프린트해서 바로 만드는 페이퍼크래프트, 페이퍼돌, 포토카드 무료 도안",
+                "inLanguage": ["ko", "en", "ja"]
+            },
+            {
+                "@type": "Organization",
+                "name": "Armii Craft",
+                "url": "https://www.armiicraft.com/",
+                "logo": "https://assets.armiicraft.com/armii/og-image.webp",
+                "sameAs": []
+            },
+            {
+                "@type": "CollectionPage",
+                "name": "아르미 공작소 도안 모음",
+                "description": "페이퍼크래프트, 페이퍼돌, 포토카드, 블라인드백 등 다양한 종이 도안 템플릿을 무료로 다운로드하세요.",
+                "url": "https://www.armiicraft.com/",
+                "isPartOf": { "@type": "WebSite", "name": "Armii Craft" }
+            }
+        ]
+    }
+    </script>
+    <link rel="stylesheet" href="./css/common.css">
+    <link rel="stylesheet" href="./css/index.css">
+
+    <script type="module" src="/src/main.js"></script>
+
+
+    <link rel="manifest" href="/manifest.json">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="preconnect" href="https://assets.armiicraft.com">
+    <link rel="dns-prefetch" href="https://assets.armiicraft.com">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="preload" as="image" href="./src/assets/img-main-keyvisual.webp" fetchpriority="high">
+    <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+    <link rel="dns-prefetch" href="https://firestore.googleapis.com">
+    <link rel="preconnect" href="https://securetoken.googleapis.com" crossorigin>
+    <link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin>
+    <link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin>
+    <link rel="preconnect" href="https://securepubads.g.doubleclick.net" crossorigin>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <div id="headerArea"></div>
+
+        <section class="hero-section">
+            <!-- Background Pattern -->
+            <div class="hero-bg-pattern"></div>
+
+            <!-- Title -->
+            <h1 class="hero-title heading-xl" data-i18n="heroTitle">
+                세상의 모든<br>귀여운 도안이 여기에!
+            </h1>
+
+            <!-- Slogan Image -->
+            <div class="img_sloganwebp">
+                <img src="./src/assets/img-slogan.webp" alt="Make it Together" width="251" height="107">
+            </div>
+
+        </section>
+
+        <!-- keyvisual 독립 섹션 -->
+        <div class="visual-section">
+            <img src="./src/assets/img-main-keyvisual.webp"
+                class="img_main_keyvisualwebp" alt="Armii Characters"
+                width="529" height="175" fetchpriority="high">
+        </div>
+
+        <!-- Pink Background Area -->
+        <div class="pink">
+            <!-- Main Keyvisual (Characters) - Moved here -->
+            <img src="./src/assets/img-cloud.webp" class="pink-cloud" alt="cloud overlay" width="1201" height="121">
+            <div id="headerNotices" class="header-notice-area"></div>
+        </div>
+
+        <div id="ad_index_top" class="ad-banner"></div>
+
+        <!-- site-intro-section / featuredList(정적 SEO 카드) 는 ad_index_mid 아래로 이동 -->
+
+
+        <!-- Play Zone Section (전체 비활성화) -->
+        <!--
+        <section class="playzone-section">
+            <div class="playzone-container">
+                <div class="playzone-left">
+                    <div class="character-group">
+                        <img src="./src/assets/img-deco-01.webp" class="deco-bubble-1" alt="deco">
+                        <img src="./src/assets/img-deco-02.webp" class="deco-bubble-2" alt="deco">
+                        <img src="./src/assets/img-playzone-character.webp" class="playzone-main-char" alt="character" loading="lazy">
+                        <img src="./src/assets/img-deco-03.webp" class="deco-bubble-3" alt="deco">
+                    </div>
+                    <p class="playzone-msg playzone-msg-pc" data-i18n="playzoneMsg">친구야! 심심할 땐 플레이존 어때?</p>
+                </div>
+
+                <div class="playzone-right">
+                    <div class="small-deco-group">
+                        <img src="./src/assets/img-playzone-deco-01.webp" alt="deco">
+                        <img src="./src/assets/img-playzone-deco-02.webp" alt="deco">
+                        <img src="./src/assets/img-playzone-deco-03.webp" alt="deco">
+                    </div>
+                    <button class="Btn-game-zone Btn-game-zone-pc" id="btnGameZonePc">
+                        <img src="./src/assets/img-controller.webp" class="btn-icon" alt="controller">
+                        <span class="btn-text" data-i18n="playzoneBtn">플레이존</span>
+                        <img src="./src/assets/ic-move.webp" class="btn-arrow" alt="move">
+                    </button>
+                </div>
+            </div>
+
+            <div class="playzone-divider">
+                <img src="./src/assets/img-deco-scissors.webp" class="scissors-icon" alt="scissors">
+            </div>
+
+            <p class="playzone-msg playzone-msg-mobile" data-i18n="playzoneMsg">친구야! 심심할 땐 플레이존 어때?</p>
+            <button class="Btn-game-zone Btn-game-zone-mobile" id="btnGameZoneMobile">
+                <img src="./src/assets/img-controller.webp" class="btn-icon" alt="controller">
+                <span class="btn-text" data-i18n="playzoneBtn">플레이존</span>
+                <img src="./src/assets/ic-move.webp" class="btn-arrow" alt="move">
+            </button>
+        </section>
+        -->
+
+        <!-- Popular Designs (TOP 6 Slider) -->
+        <section class="featured-section">
+            <div class="yellow_best_box_bg">
+                <div class="featured-header">
+                    <div class="featured-badge" data-i18n="tapeDeco">인기 도안</div>
+                    <!-- Slider Dots (Top Right) -->
+                    <div id="sliderIndicators" class="slider-indicators-top"></div>
+                </div>
+
+                <div class="top-slider-wrapper" id="topSliderWrapper" style="visibility: hidden;">
+                    <div class="top-slider-track" id="topSliderTrack">
+                        <!-- Javascript will populate .top-slider-item cards here -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="nav-container">
+            <div class="nav-level-1">
+
+                <button id="tabArmii" class="nav-tab active" data-i18n="tabArmii" data-tab="Armii">
+                    아르미 공작소
+                </button>
+
+                <button id="tabLumidoll" class="nav-tab" data-i18n="tabLumidoll" data-tab="Lumidoll">
+                    루미돌즈
+                </button>
+
+                <button id="tabMomolike" class="nav-tab" data-i18n="tabMomolike" data-tab="Momolike">
+                    모모라이크
+                </button>
+
+            </div>
+
+        </div> <!-- End of nav-container -->
+
+        <div class="nav-filter-container">
+            <div class="filter-buttons">
+                <button id="filterAll" class="nav-chip active" data-filter="all">
+                    <span class="chip-text" data-i18n="navAll">전체</span>
+                </button>
+                <button id="filterPaid" class="nav-chip" data-filter="paid">
+                    <span class="chip-text" data-i18n="navPaid">유료</span>
+                </button>
+                <button id="filterPoint" class="nav-chip" data-filter="point">
+                    <span class="chip-text" data-i18n="navPoint">포인트</span>
+                </button>
+                <button id="filterPaperDoll" class="nav-chip" data-filter="navPaperDoll">
+                    <span class="chip-text" data-i18n="navPaperDoll">페이퍼돌</span>
+                </button>
+                <button id="filterSquishy" class="nav-chip" data-filter="navSquishy">
+                    <span class="chip-text" data-i18n="navSquishy">스퀴시북</span>
+                </button>
+                <button id="filterPaperToy" class="nav-chip" data-filter="navPaperToy">
+                    <span class="chip-text" data-i18n="navPaperToy">페이퍼토이</span>
+                </button>
+                <button id="filterPhotoCard" class="nav-chip" data-filter="navPhotoCard">
+                    <span class="chip-text" data-i18n="navPhotoCard">포토카드</span>
+                </button>
+                <button id="filterBlindBag" class="nav-chip" data-filter="navBlindBag">
+                    <span class="chip-text" data-i18n="navBlindBag">블라인드백</span>
+                </button>
+                <button id="filterMaking" class="nav-chip" data-filter="navMaking">
+                    <span class="chip-text" data-i18n="navMaking">종이만들기</span>
+                </button>
+            </div>
+
+            <div class="nav-search-wrapper">
+                <div class="search-input-box">
+                    <div class="search-icon-wrapper">
+                        <img src="./src/assets/ic-search.webp" class="search-icon" alt="search">
+                    </div>
+                    <input type="text" id="searchInput" data-i18n-placeholder="searchPlaceholder"
+                        placeholder="도안 키워드 검색">
+                </div>
+            </div>
+        </div>
+
+        <div class="content-box">
+            <div class="grid-container" id="cardList"></div>
+
+            <div id="scrollSentinel" style="height: 50px; text-align: center; margin-top: 20px;">
+                <span id="loadingMsg" style="display:none; color:#aaa; font-size:0.9rem;">
+                    🏃‍♀️ 열심히 불러오는 중...
+                </span>
+            </div>
+
+            <div id="ad_index_mid" class="ad-banner-mid" style="margin-top:40px;"></div>
+
+            <!-- ===== AdSense 크롤러용 정적 SEO 컨텐츠 (사용자 첫인상 영향 최소화) ===== -->
+            <!-- SEO: 사이트 소개 (구글봇용 정적 텍스트 + 사용자용 i18n) -->
+            <section class="site-intro-section" style="margin-top: 40px;">
+                <div class="site-intro-box" id="siteIntroKo" lang="ko">
+                    <h2>무료 종이 도안 플랫폼, 아르미 공작소</h2>
+                    <p>아르미 공작소는 <strong>페이퍼돌, 스퀴시북, 페이퍼토이, 포토카드, 블라인드백</strong> 등 다양한 종이 도안을 무료로 제공하는 페이퍼크래프트 전문 플랫폼입니다. 모든 도안은 가정용 프린터로 출력하여 바로 즐길 수 있으며, 아이들의 <strong>창의력</strong>과 <strong>소근육 발달</strong>에 도움을 줍니다.</p>
+                    <p>가위와 풀만 있으면 누구나 쉽게 만들 수 있는 고화질 PDF 도안을 지금 바로 다운로드해 보세요. 종이접기, 종이공작, 코디놀이 등 다양한 주제의 프린트 가능한 무료 템플릿이 매주 업데이트됩니다.</p>
+                </div>
+                <div class="site-intro-box" id="siteIntroEn" lang="en">
+                    <h2>Free Printable Paper Craft Templates — Armii Craft</h2>
+                    <p>Armii Craft is a free <strong>paper craft template platform</strong> offering paper dolls, squishy books, paper toys, photo cards, blind bags, and more. All templates are high-quality PDFs you can print at home and enjoy right away — great for developing children's <strong>creativity</strong> and <strong>fine motor skills</strong>.</p>
+                    <p>With just scissors and glue, anyone can create adorable crafts. New free printable templates covering paper folding, dress-up play, and DIY toys are updated every week.</p>
+                </div>
+                <div class="site-intro-box" id="siteIntroJa" lang="ja">
+                    <h2>無料ペーパークラフト図案 — アルミィの宝箱</h2>
+                    <p>アルミィの宝箱は、<strong>着せ替え人形、スクイーズブック、ペーパートイ、フォトカード、ブラインドバッグ</strong>など、さまざまな紙の図案を無料で提供するペーパークラフト専門プラットフォームです。すべての図案は家庭用プリンターで印刷してすぐ楽しめ、お子様の<strong>創造力</strong>と<strong>手先の発達</strong>に役立ちます。</p>
+                    <p>ハサミとのりがあれば誰でも簡単に作れる高画質PDF図案を今すぐダウンロードしましょう。折り紙、紙工作、着せ替え遊びなど、印刷可能な無料テンプレートが毎週更新されます。</p>
+                </div>
+            </section>
+
+            <div class="grid-container" id="featuredList" style="margin-top: 40px; margin-bottom: 40px;">
+                <!-- 애드센스 크롤러를 위한 정적 텍스트/이미지 데이터 (JS 없이 노출) -->
+                <div class="card" data-href="view.html?id=AC114">
+                    <img src="https://assets.armiicraft.com/armii/AC114_thumbNail.webp" alt="눈의 여왕 페이퍼돌">
+                    <div class="card-content">
+                        <span class="tag-top">Armii</span>
+                        <h3 class="card-title">눈의 여왕 페이퍼돌</h3>
+                        <p class="card-tag">#페이퍼돌 #공주 #코디놀이</p>
+                        <span class="card-date" style="font-size: 0.8rem; color: #aaa;">2025.03.15</span>
+                    </div>
+                </div>
+                <div class="card" data-href="view.html?id=AC250">
+                    <img src="https://assets.armiicraft.com/armii/AC250_thumbNail.webp" alt="고양이 페이퍼돌">
+                    <div class="card-content">
+                        <span class="tag-top">Armii</span>
+                        <h3 class="card-title">고양이 페이퍼돌</h3>
+                        <p class="card-tag">#페이퍼돌 #동물 #귀여운</p>
+                        <span class="card-date" style="font-size: 0.8rem; color: #aaa;">2025.03.10</span>
+                    </div>
+                </div>
+                <div class="card" data-href="view.html?id=AC244">
+                    <img src="https://assets.armiicraft.com/armii/AC244_thumbNail.webp" alt="천사 페이퍼돌">
+                    <div class="card-content">
+                        <span class="tag-top">Armii</span>
+                        <h3 class="card-title">천사 페이퍼돌</h3>
+                        <p class="card-tag">#페이퍼돌 #천사 #코스튬</p>
+                        <span class="card-date" style="font-size: 0.8rem; color: #aaa;">2025.02.28</span>
+                    </div>
+                </div>
+                <div class="card" data-href="view.html?id=AC150">
+                    <img src="https://assets.armiicraft.com/armii/AC150_thumbNail.webp" alt="벚꽃 발레리나 페이퍼돌">
+                    <div class="card-content">
+                        <span class="tag-top">Armii</span>
+                        <h3 class="card-title">벚꽃 발레리나 페이퍼돌</h3>
+                        <p class="card-tag">#페이퍼돌 #발레 #봄</p>
+                        <span class="card-date" style="font-size: 0.8rem; color: #aaa;">2025.03.05</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- 브랜드 소개 + 푸터 배경 영역 -->
+        <div class="brand-footer-area">
+            <img src="./src/assets/img-cloud.webp" class="brand-footer-cloud" alt="" loading="lazy" width="1201" height="121">
+            <!-- 브랜드 소개 섹션 -->
+            <div class="brand-intro-section">
+                <div class="brand-intro-box">
+                    <div class="brand-intro-image">
+                        <img src="./src/assets/img-footerkeyart.webp" alt="아르미 공작소" loading="lazy" width="251" height="205">
+                    </div>
+                    <div class="brand-intro-content">
+                        <h2 class="brand-title" data-i18n="brandIntroTitle">작은 종이 한 장에서 시작되는 큰 상상</h2>
+                        <p class="brand-text" data-i18n="brandIntroContent">
+                            아르미 공작소는 손으로 만드는 즐거움과 스스로 생각하는 힘이 함께 자라는 공간입니다.<br><br>손으로 직접 만들고 완성하는 과정 속에서 아이들은 자신만의 이야기를 만들어 갈 수
+                            있으며, 스스로 생각하고 표현하는 즐거움을 경험하게 됩니다.<br><br>출력만 하면 바로 시작할 수 있는 다양한 도안과 함께 오늘을 조금 더 특별하게 만들어보세요.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scroll to Top Button -->
+    <button id="scrollTopBtn" class="scroll-top-btn" aria-label="Scroll to top">
+        <img src="./src/assets/ic-arrow-white.webp" alt="Top">
+    </button>
+
+    <script type="module" src="/src/pages/index.js"></script>
+
+    <noscript>
+        <h2>아르미 공작소 - 전체 도안 목록 | Armii Craft - All Templates</h2>
+        <ul>
+            <li><a href="https://www.armiicraft.com/view.html?id=AC114">눈의 여왕 페이퍼돌</a></li>
+            <li><a href="https://www.armiicraft.com/view.html?id=AC150">벚꽃 발레리나 페이퍼돌</a></li>
+            <li><a href="https://www.armiicraft.com/view.html?id=AC244">천사 페이퍼돌</a></li>
+            <li><a href="https://www.armiicraft.com/view.html?id=AC250">고양이 페이퍼돌</a></li>
+            <li><a href="https://www.armiicraft.com/view.html?id=AC089">인어공주 페이퍼돌</a></li>
+            <li><a href="https://www.armiicraft.com/view.html?id=AC196">젤리 키우기 놀이북</a></li>
+            <li><a href="https://www.armiicraft.com/view.html?id=AC066">마법소녀 랜덤카드_핑크</a></li>
+            <li><a href="https://www.armiicraft.com/view.html?id=AC222">화장품 블라인드백_핑크</a></li>
+            <li><a href="https://www.armiicraft.com/view.html?id=AC053">미니 다이어리</a></li>
+            <li><a href="https://www.armiicraft.com/view.html?id=AC131">베이비햄동이돌보기 스퀴시북</a></li>
+            <li><a href="https://www.armiicraft.com/view.html?id=AC199">초밥가게 스퀴시북</a></li>
+            <li><a href="https://www.armiicraft.com/view.html?id=AC279">피자가게 스퀴시북</a></li>
+            <li><a href="https://www.armiicraft.com/view.html?id=AC171">미니 노트북</a></li>
+            <li><a href="https://www.armiicraft.com/view.html?id=AC277">랜덤 캡슐가챠 푸쉬팝토이</a></li>
+            <li><a href="https://www.armiicraft.com/view.html?id=AC271">미니어처 팝콘 기계</a></li>
+            <li><a href="https://www.armiicraft.com/view.html?id=AC190">랜덤 MBTI 포카_E버전</a></li>
+            <li><a href="https://www.armiicraft.com/view.html?id=AC185">랜덤 간식포카</a></li>
+            <li><a href="https://www.armiicraft.com/view.html?id=AC168">버블티 블라인드백</a></li>
+            <li><a href="https://www.armiicraft.com/view.html?id=AC156">마라탕 블라인드백</a></li>
+            <li><a href="https://www.armiicraft.com/view.html?id=AC304">치과놀이 스퀴시 세트</a></li>
+            <li><a href="https://www.armiicraft.com/view.html?id=AC105">랜덤 아이돌 코디_남자</a></li>
+            <li><a href="https://www.armiicraft.com/view.html?id=AC208">애플파이 하우스 띠부띠부 스퀴시북</a></li>
+            <li><a href="https://www.armiicraft.com/view.html?id=LD001">핑크 하트 프린세스</a></li>
+            <li><a href="https://www.armiicraft.com/view.html?id=MD001">솜사탕 페어리</a></li>
+            <li><a href="https://www.armiicraft.com/view.html?id=MD002">스위트 마카롱</a></li>
+        </ul>
+        <ul>
+            <li><a href="https://www.armiicraft.com/gamelist.html">플레이존 (게임)</a></li>
+            <li><a href="https://www.armiicraft.com/board.html">공지사항</a></li>
+            <li><a href="https://www.armiicraft.com/faq.html">FAQ</a></li>
+            <li><a href="https://www.armiicraft.com/privacy.html">개인정보처리방침</a></li>
+            <li><a href="https://www.armiicraft.com/terms.html">이용약관</a></li>
+        </ul>
+    </noscript>
+
+</body>
+
+</html>

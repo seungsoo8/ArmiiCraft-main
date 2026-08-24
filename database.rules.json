@@ -1,0 +1,39 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "analytics_buffer": {
+      "$pushId": {
+        ".write": "!data.exists() && newData.hasChildren(['docPath', 'fields'])",
+        "docPath": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length < 200"
+        },
+        "fields": {
+          ".validate": "newData.hasChildren()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+
+    "games_likes": {
+      ".read": true,
+      "$gameId": {
+        ".write": true,
+        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 999999999"
+      }
+    },
+
+    "board_counts": {
+      ".read": true,
+      "$boardId": {
+        "$reaction": {
+          ".write": true,
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 999999999"
+        }
+      }
+    }
+  }
+}

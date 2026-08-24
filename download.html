@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/png" sizes="16x16" href="./src/assets/favicon-16x16.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="./src/assets/favicon-32x32.png">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="아르미 공작소 도안 다운로드 페이지. 무료 종이 도안을 PDF로 바로 다운로드하세요.">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="도안 다운로드 - 아르미 공작소">
+    <meta property="og:description" content="무료 종이 도안을 PDF로 바로 다운로드하세요.">
+    <meta property="og:image" content="https://assets.armiicraft.com/armii/og-image.webp">
+    <meta property="og:url" content="https://www.armiicraft.com/download.html">
+    <meta property="og:site_name" content="Armii Craft">
+    <meta name="twitter:card" content="summary_large_image">
+    <title>도안 다운로드 - Armii Craft</title>
+    <link rel="canonical" href="https://www.armiicraft.com/download.html">
+    <link rel="preconnect" href="https://assets.armiicraft.com">
+    <link rel="dns-prefetch" href="https://assets.armiicraft.com">
+    <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+    <link rel="dns-prefetch" href="https://firestore.googleapis.com">
+    <link rel="preconnect" href="https://securetoken.googleapis.com" crossorigin>
+    <link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin>
+    <link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin>
+    <link rel="preconnect" href="https://securepubads.g.doubleclick.net" crossorigin>
+    <link rel="stylesheet" href="./css/common.css">
+    <link rel="stylesheet" href="./css/download.css">
+    <script type="module" src="/src/main.js"></script>
+</head>
+
+<body>
+    <div class="container">
+        <div id="headerArea"></div>
+
+        <div class="download-container">
+            <div class="download-status-card">
+                <div class="status-keyart">
+                    <img src="./src/assets/img-download-keyart.webp" alt="Armii" class="keyart-img">
+                </div>
+                <div class="status-info">
+                    <div class="loading-area">
+                        <div class="loading-animation"><img src="./src/assets/gift.webp" alt="gift" width="60" height="66"></div>
+                    </div>
+                    <h2 id="statusTitle" class="info-title" data-i18n="dlPreparing">아르미가 선물을 준비 중이에요!</h2>
+                    <p id="statusDesc" data-i18n="dlWaitMessage">잠시만 기다려 주시면 다운로드 버튼이 활성화됩니다.</p>
+                    <div style="margin-top:20px; text-align:left; background:#fbfbfb; padding:15px; border-radius:12px; font-size:0.9rem; color:#666; line-height:1.5;">
+                        <strong data-i18n="dlInfoTitle">✨ 아르미 공작소 무료 도안 안내</strong><br>
+                        <span data-i18n="dlInfoDesc">이곳에서 다운로드 받는 파일은 집에서 쉽게 프린트하여 즐길 수 있는 고화질 종이 도안입니다. 가위와 풀을 이용해 나만의 귀여운 페이퍼돌, 스퀴시북, 장난감을 만들어보세요. 아이들의 소근육 발달과 창의력 향상에 도움을 주는 유익한 자료를 제공합니다.</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 상단 광고 -->
+            <div class="ad-label-box"
+                style="text-align:right; margin-bottom: 2px; margin-top: 15px; padding-right: 10px;">
+                <span style="font-size: 0.75rem; color: #ccc;" data-i18n="dlAdLabel">광고</span>
+            </div>
+            <div id="ad_dl_top" class="ad-area" style="width: 100%; margin-top: 0;"></div>
+
+            <!-- 명함형 레이아웃 구조 (Action Area 공통 스타일 적용) -->
+            <div class="action-area" style="margin-top: 30px;">
+                <div class="action-area-inner">
+                    <!-- 테이프 장식 -->
+                    <img src="./src/assets/img-decotape.webp" class="deco-tape-tl" alt="tape" loading="lazy">
+                    <img src="./src/assets/img-decotape.webp" class="deco-tape-br" alt="tape" loading="lazy">
+
+                    <div class="info-row">
+                        <!-- 썸네일: 스켈레톤 div → 로드 후 img로 교체 -->
+                        <div class="thumb-box">
+                            <div id="itemThumbSkel" class="skel"></div>
+                        </div>
+                        <div class="text-box">
+                            <!-- 제목: 스켈레톤 상태로 시작 -->
+                            <h3 id="itemTitle" class="item-title-row skel">&nbsp;</h3>
+                            <div class="file-line">
+                                <!-- 아이콘: 스켈레톤 div → 로드 후 img로 교체 -->
+                                <div id="craftIconSkel" class="skel"></div>
+                                <!-- 파일명: 스켈레톤 상태로 시작 -->
+                                <span id="fileName" class="file-line-name skel">&nbsp;</span>
+                            </div>
+                            <div class="tags-line">
+                                <!-- 태그: 스켈레톤 상태로 시작 -->
+                                <span id="tagMaterial" class="card-tag skel">&nbsp;</span>
+                                <span id="tagSheets" class="card-sheet skel">&nbsp;</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="action-buttons-group">
+                        <button id="btnRealDownload"
+                            class="btn-ready-down disabled btn-base btn-xl btn-primary btn-shiny" disabled
+                            style="margin-top: 0;">
+                            <img src="./src/assets/ic-download.webp" class="btn-icon" alt="down">
+                            <span data-i18n="btnRealDown">다운로드 시작!</span>
+                        </button>
+                        <div id="pwdArea">
+                            <button id="btnPwdCheck" class="disabled btn-base btn-xl btn-game btn-shiny" disabled
+                                style="margin-top: 0;">
+                                <img src="./src/assets/ic-lock.webp" class="btn-icon" alt="lock">
+                                <span data-i18n="btnPwd">비밀번호 확인</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <p class="bottom-tip" data-i18n="dlNotice">* 파일이 열리지 않으면 브라우저 설정을 확인해 주세요.</p>
+                </div>
+            </div>
+
+            <div id="pwdModal" class="pwd-modal-overlay" style="display: none;">
+                <div class="pwd-modal-content">
+                    <div class="pwd-title" data-i18n="btnPwd">🔒 비밀번호 확인</div>
+                    <div id="pwdText" class="pwd-text">****</div>
+                    <div id="copyMsg" class="pwd-desc"></div>
+                    <button id="btnClosePwd" class="pwd-btn btn-base btn-lg btn-primary btn-shiny"
+                        data-i18n="btnConfirm">확인</button>
+                </div>
+            </div>
+
+            <!-- 하단 광고 -->
+            <div class="ad-label-box"
+                style="text-align:right; margin-bottom: 2px; margin-top: 15px; padding-right: 10px;">
+                <span style="font-size: 0.75rem; color: #ccc;" data-i18n="dlAdLabel">광고</span>
+            </div>
+            <div id="ad_dl_bot" class="ad-area" style="width: 100%; margin-top: 0;"></div>
+
+            <div style="text-align: center; margin-top: 50px;">
+                <button id="btnBottomBack" class="btn-bottom-back btn-base btn-lg btn-secondary btn-shiny"
+                    data-i18n="btnBackList">
+                    📂 목록으로 돌아가기
+                </button>
+            </div>
+        </div>
+
+        <div id="footerArea"></div>
+    </div>
+
+    <script type="module" src="/src/pages/download.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,453 @@
+/* ========================================
+   vote.css - 투표 페이지 전용
+======================================== */
+
+.container { max-width: 760px; }
+
+/* ========================================
+   투표 헤더
+======================================== */
+
+.vote-header {
+    text-align: center; margin-bottom: 24px; }
+
+/* ========================================
+   타이머 바
+======================================== */
+
+.timer-bar {
+    background: var(--box-bg);
+    border: 2px solid #FFD1D1;
+    border-radius: var(--radius-card);
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+    gap: 12px;
+    box-shadow: var(--shadow-soft);
+}
+
+.timer-label {
+    font-size: 0.9rem;
+    color: #aaa;
+    white-space: nowrap;
+}
+
+.timer-display {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+.timer-unit {
+    
+    background: var(--deep-pink);
+    color: #fff;
+    border-radius: 10px;
+    padding: 6px 12px;
+    font-size: 1.1rem;
+    min-width: 44px;
+    text-align: center;
+    box-shadow: 0 3px 0 #E06060;
+}
+
+.timer-colon {
+    
+    color: var(--primary-pink);
+    font-size: 1.2rem;
+}
+
+.timer-progress-wrap {
+    width: 100%;
+    height: 8px;
+    background: #FFD1D1;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.timer-progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--deep-pink), var(--primary-pink));
+    border-radius: 10px;
+    transition: width 1s linear;
+}
+
+/* ========================================
+   내 투표 현황 바
+======================================== */
+
+.my-vote-bar {
+    background: linear-gradient(135deg, #FFF0F5, #FFF9E6);
+    border: 1.5px solid #FFD1D1;
+    border-radius: 16px;
+    padding: 12px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.my-vote-text { font-size: 0.88rem; color: #aaa; }
+.my-vote-count { color: var(--deep-pink); font-size: 1rem; }
+
+/* ========================================
+   탭
+======================================== */
+
+.tab-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.tab-btn {
+    flex: 1;
+    padding: 11px;
+    background: #fff;
+    border: 2px solid #FFD1D1;
+    border-radius: 50px;
+    font-size: 0.95rem;
+    color: #aaa;
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s;
+    text-align: center;
+    box-shadow: 1px 2px 0 rgba(0,0,0,0.04);
+}
+
+.tab-btn:hover {
+    background: #FFF0F0;
+    color: var(--deep-pink);
+    transform: translateY(-2px);
+}
+
+.tab-btn.active {
+    background: var(--deep-pink);
+    color: #fff;
+    border-color: var(--deep-pink);
+    box-shadow: 0 4px 0 #E06060;
+}
+
+/* ========================================
+   공지 배너
+======================================== */
+
+.notice-banner {
+    background: linear-gradient(135deg, #E8F4FF, #F0FFF8);
+    border: 1.5px solid var(--secondary-mint);
+    border-radius: 14px;
+    padding: 12px 16px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 20px;
+    font-size: 0.85rem;
+    color: #2d6a4f;
+}
+
+/* ========================================
+   투표 그리드
+======================================== */
+
+.vote-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+@media (min-width: 520px) {
+    .vote-grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+/* ========================================
+   투표 카드
+======================================== */
+
+.vote-card {
+    background: var(--box-bg);
+    border-radius: 18px;
+    border: 2px dashed #FFD1D1;
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+    cursor: pointer;
+    position: relative;
+}
+
+.vote-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 6px 18px rgba(255,183,178,0.25);
+    border-color: var(--primary-pink);
+    border-style: solid;
+}
+
+.vote-card.voted {
+    border-color: var(--deep-pink);
+    border-style: solid;
+    box-shadow: 0 0 0 3px rgba(255,128,128,0.18);
+}
+
+/* 순위 배지 */
+.rank-badge {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    background: rgba(0,0,0,0.5);
+    color: #fff;
+    border-radius: 10px;
+    padding: 3px 9px;
+    font-size: 0.72rem;
+    z-index: 2;
+    }
+
+.rank-badge.gold {
+    background: linear-gradient(135deg, #F7C948, #E6A817);
+    box-shadow: 0 2px 6px rgba(230,168,23,0.4);
+}
+
+.rank-badge.silver {
+    background: linear-gradient(135deg, #C8C8C8, #9E9E9E);
+}
+
+.rank-badge.bronze {
+    background: linear-gradient(135deg, #CD7F32, #A0522D);
+}
+
+/* NEW 배지 (common의 new-badge 스타일 재활용 + 조정) */
+.vote-new-badge {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: var(--deep-pink);
+    color: #fff;
+    border-radius: 8px;
+    padding: 3px 9px;
+    font-size: 0.7rem;
+    z-index: 2;
+    }
+
+/* 썸네일 */
+.card-thumb {
+    aspect-ratio: 3 / 4;
+    background: linear-gradient(135deg, #FFF0F5 0%, #F0F8FF 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3.5rem;
+    position: relative;
+    overflow: hidden;
+    border-bottom: 2px dashed #FFD1D1;
+}
+
+.vote-card.voted .card-thumb {
+    border-bottom-style: solid;
+    border-bottom-color: var(--deep-pink);
+}
+
+.card-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* 투표 체크 오버레이 */
+.vote-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(255,128,128,0.12);
+    display: none;
+    align-items: center;
+    justify-content: center;
+}
+
+.vote-card.voted .vote-overlay { display: flex; }
+
+.vote-check {
+    
+    background: var(--deep-pink);
+    color: #fff;
+    border-radius: 50%;
+    width: 46px;
+    height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    box-shadow: 0 4px 12px rgba(255,128,128,0.4);
+}
+
+/* 카드 정보 */
+.card-info {
+    padding: 10px 12px 12px;
+}
+
+.card-author {
+    font-size: 0.72rem;
+    color: #bbb;
+    margin-bottom: 3px;
+}
+
+.card-desc {
+    font-size: 0.82rem;
+    color: var(--text-color);
+    margin-bottom: 8px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* 투표 버튼 행 */
+.vote-btn-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.btn-vote {
+    
+    flex: 1;
+    padding: 8px;
+    border: 2px solid #FFD1D1;
+    background: var(--bg-color);
+    border-radius: 50px;
+    font-size: 0.82rem;
+    color: var(--deep-pink);
+    cursor: pointer;
+    transition: transform 0.18s, background-color 0.18s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+}
+
+.btn-vote:hover {
+    
+    background: #FFF0F0;
+    border-color: var(--primary-pink);
+    transform: translateY(-1px);
+}
+
+.vote-card.voted .btn-vote {
+    
+    background: var(--deep-pink);
+    color: #fff;
+    border-color: var(--deep-pink);
+}
+
+.vote-count {
+    font-size: 0.9rem;
+    color: var(--deep-pink);
+    min-width: 28px;
+    text-align: center;
+}
+
+/* ========================================
+   지난 선정작 섹션
+======================================== */
+
+.winner-section { margin-top: 10px; }
+
+.section-title {
+    
+    font-size: 1.15rem;
+    color: var(--deep-pink);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.winner-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.winner-item {
+    background: var(--box-bg);
+    border-radius: 18px;
+    border: 2px dashed #FFD1D1;
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    padding: 14px 18px;
+    cursor: pointer;
+    transition: transform 0.18s, box-shadow 0.18s;
+}
+
+.winner-item:hover {
+    border-color: var(--primary-pink);
+    border-style: solid;
+    transform: translateX(4px);
+    box-shadow: 2px 2px 8px rgba(255,183,178,0.2);
+}
+
+.winner-thumb {
+    
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #FFF0F5, #E8F4FF);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    flex-shrink: 0;
+    border: 2px solid #FFD1D1;
+}
+
+.winner-info { flex: 1; min-width: 0; }
+
+.winner-week {
+    font-size: 0.72rem;
+    color: var(--primary-pink);
+    margin-bottom: 2px;
+}
+
+.winner-title {
+    font-size: 0.95rem;
+    color: var(--text-color);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.winner-votes {
+    font-size: 0.75rem;
+    color: #bbb;
+    margin-top: 2px;
+}
+
+.winner-btn {
+    background: #fff;
+    border: 2px solid #FFD1D1;
+    border-radius: 50px;
+    padding: 7px 14px;
+    font-size: 0.78rem;
+    color: var(--deep-pink);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.18s, color 0.18s;
+    flex-shrink: 0;
+}
+
+.winner-btn:hover {
+    background: var(--deep-pink);
+    color: #fff;
+    border-color: var(--deep-pink);
+    transform: translateY(-2px);
+}
+
+/* ========================================
+   반응형
+======================================== */
+
+@media (max-width: 480px) {
+    .timer-unit { padding: 5px 8px; font-size: 1rem; min-width: 36px; }
+    .winner-item { padding: 12px 14px; gap: 10px; }
+    .winner-thumb {
+    width: 46px; height: 46px; font-size: 1.5rem; }
+}

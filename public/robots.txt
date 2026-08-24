@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /mypage.html
+Disallow: /tool/
+Disallow: /data/
+
+Sitemap: https://www.armiicraft.com/sitemap.xml

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/png" sizes="16x16" href="./src/assets/favicon-16x16.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="./src/assets/favicon-32x32.png">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="아르미 공작소의 종이 도안 상세보기. 프린트해서 바로 만들 수 있는 귀여운 페이퍼크래프트 도안을 확인하세요.">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="도안 상세보기 - 아르미 공작소">
+    <meta property="og:description" content="프린트해서 바로 만드는 종이 도안을 확인하고 다운로드하세요.">
+    <meta property="og:image" content="https://assets.armiicraft.com/armii/og-image.webp">
+    <meta property="og:url" content="https://www.armiicraft.com/view.html">
+    <meta property="og:site_name" content="Armii Craft">
+    <meta name="twitter:card" content="summary_large_image">
+    <title>도안 상세보기 - Armii Craft</title>
+    <link rel="canonical" href="https://www.armiicraft.com/view.html">
+    <link rel="stylesheet" href="./css/common.css">
+    <link rel="stylesheet" href="./css/view.css">
+
+    <script type="module" src="/src/main.js"></script>
+
+
+    <link rel="manifest" href="/manifest.json">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="preconnect" href="https://assets.armiicraft.com">
+    <link rel="dns-prefetch" href="https://assets.armiicraft.com">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+    <link rel="dns-prefetch" href="https://firestore.googleapis.com">
+    <link rel="preconnect" href="https://securetoken.googleapis.com" crossorigin>
+    <link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin>
+    <link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin>
+    <link rel="preconnect" href="https://securepubads.g.doubleclick.net" crossorigin>
+</head>
+
+<body>
+
+    <div class="container">
+        <div id="headerArea"></div>
+
+        <div class="detail-box">
+            <div class="detail-labels-row">
+                <div class="detail-labels-center">
+                    <span id="detailTag" class="card-tag">#TAG</span>
+                    <span id="detailSheet" class="card-sheet" style="display: none;"></span>
+                </div>
+                <button id="btnQuickScroll" class="btn-quick-scroll btn-base btn-lg btn-shortcut btn-shiny"
+                    data-i18n="btnQuickDown">
+                    다운로드로 이동
+                </button>
+            </div>
+            <h1 id="detailTitle" class="info-title">아르미 공작소 무료 도안</h1>
+            <p id="detailIntro"
+                style="text-align:center; color:var(--body-text-caption, #777); font-size:1.05rem; line-height:1.6; margin-bottom:20px; padding:0 20px; word-break:keep-all;">
+                프린트해서 바로 즐기는 재미있는 종이 도안! 예시 이미지를 참고하며 나만의 멋진 작품을 만들어보세요. 다운로드 버튼은 페이지 하단에 준비되어 있습니다.
+            </p>
+            <div id="dynamicContent" class="detail-content-area"></div>
+
+            <!-- 상세 정보 섹션 (Redesigned) -->
+            <div class="info-guide-area">
+                <img src="./src/assets/img-suppliesdeco-1.webp" class="deco-heart" alt="heart deco" loading="lazy">
+                <img src="./src/assets/img-suppliesdeco-2.webp" class="deco-star" alt="star deco" loading="lazy">
+                <div class="dashline">
+                    <div class="inbox">
+                        <div class="guide-grid">
+                            <div class="guide-item">
+                                <h3 data-i18n="lblMaterials">✂️ 준비물</h3>
+                                <div id="materialsContent" class="guide-text">
+                                    일반적인 종이 만들기에는 A4 용지, 가위, 풀, 풀테이프(양면 테이프), 코팅지(스퀴시 전용) 등이 필요합니다.
+                                </div>
+                            </div>
+                            <div class="guide-item">
+                                <h3 data-i18n="lblHowToMake">📝 만드는 법</h3>
+                                <div id="howToMakeContent" class="guide-text">
+                                    1. 도안을 실제 크기로 출력합니다. (100% 설정 권장)<br>
+                                    2. 테두리를 따라 정성껏 오려주세요.<br>
+                                    3. 영상 가이드를 참고하여 풀이나 테이프로 조립합니다.<br>
+                                    4. 나만의 개성을 담아 멋진 작품을 완성해보세요!
+                                </div>
+                            </div>
+                        </div>
+                        <div class="guide-item">
+                            <h3 data-i18n="lblArmiiTips" style="color: #FFB74D;">💡 아르미의 꿀팁</h3>
+                            <div id="armiiTipsContent" class="guide-text">
+                                코팅지가 없다면, 투명 테이프를 붙여 코팅해도 좋아요. 코팅을 하면 떼었다 붙이며 훨씬 오래 가지고 놀 수 있답니다!
+                            </div>
+                        </div>
+                        <img src="./src/assets/img-tip.webp" class="deco-character" alt="armii tip" loading="lazy">
+                    </div>
+                </div>
+            </div>
+
+            <div id="youtubeSection"></div>
+
+            <div class="scissors-divider" style="margin-top: 50px; margin-bottom: 30px;"></div>
+
+            <!-- Top Ad Block (Extracted from grid area) -->
+            <div id="ad_view_bottom" class="ad-placeholder" style="margin-bottom: 30px;"></div>
+
+            <div id="downloadSection" class="action-area" style="margin-top: 0;">
+                <div class="action-area-inner">
+                    <!-- 테이프 장식을 안쪽 박스 모서리에 부착 -->
+                    <img src="./src/assets/img-decotape.webp" class="deco-tape-tl" alt="tape" loading="lazy">
+                    <img src="./src/assets/img-decotape.webp" class="deco-tape-br" alt="tape" loading="lazy">
+
+                    <div id="fileListArea"></div>
+                    <div style="text-align: center; margin-top: 20px;">
+                        <p style="font-size: 14px; color: var(--body-text-caption, #777); line-height: 1.5;"
+                            data-i18n="tips">
+                            사용 권한: 개인, 교육 또는 비상업적 용도로 무료입니다. 본 사이트의 모든 도안은 저작권법의 보호를 받습니다. 무단 복제, 재배포, 판매 및 상업적 이용은
+                            금지됩니다.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Ad Block (Extracted from grid area) -->
+            <div id="ad_view_krMarket" class="ad-placeholder" style="cursor:pointer; display:none; margin-top:30px;">
+                <p>📢 한국 시장 맞춤 광고 영역</p>
+            </div>
+
+            <div class="scissors-divider" style="margin-top: 30px; margin-bottom: 50px;"></div>
+        </div>
+
+        <!-- 추천 도안 영역 (공통 컴포넌트 사용) -->
+        <div class="featured-section" id="recommendBox" style="visibility: hidden;">
+            <div class="yellow_best_box_bg">
+                <div class="featured-header">
+                    <div class="featured-badge" data-i18n="recommendTitle">💖 추천 보물</div>
+                </div>
+                <div class="grid-container grid-3" id="recommendList">
+                </div>
+            </div>
+        </div>
+
+        <div style="text-align: center;">
+            <button id="btnBottomBack" class="btn-bottom-back btn-base btn-lg btn-secondary btn-shiny"
+                data-i18n="btnBackList">
+                📂 목록으로 돌아가기
+            </button>
+        </div>
+    </div>
+
+
+
+
+    <script type="module" src="/src/pages/view.js"></script>
+</body>
+
+</html>

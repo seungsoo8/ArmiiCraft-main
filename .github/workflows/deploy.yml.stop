@@ -1,0 +1,36 @@
+name: Deploy to S3 (Armii Craft)
+
+on:
+  push:
+    branches:
+      - main  # 브랜치 이름
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 코드 내려받기 (Checkout)
+        uses: actions/checkout@v3
+
+      - name: AWS 자격 증명 설정
+        uses: aws-actions/configure-aws-credentials@v2
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ap-northeast-2 # 서울 리전
+
+      - name: S3에 업로드 (변경된 파일만 쏙쏙)
+        run: |
+          # --delete: 로컬에 없는 파일은 S3에서도 삭제 (완벽 동기화)
+          # --exclude: 깃 관련 파일은 업로드 제외
+          aws s3 sync ./ s3://armii-craft --delete \
+            --exclude ".git/*" \
+            --exclude ".github/*" \
+            --exclude "tool/*" \
+            --exclude "devNote.txt" \
+            --exclude "*.md" \
+            --exclude "adsense 광고 관련.txt" \
+            --exclude "armii.html" \
+            --exclude "armii_*.png" \
+            
+            echo "배포 완료!"

@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>광고 관리자 대시보드 V4</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #FF8080;
+            --secondary: #B5EAD7;
+            --dark: #333;
+            --light: #f9f9f9;
+            --header-bg: #ffe0e0;
+        }
+
+        /* 1. 레이아웃: 화면 꽉 채우고 스크롤 없애기 (내부 스크롤 사용) */
+        html,
+        body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background: #f0f2f5;
+            font-family: 'Noto Sans KR', sans-serif;
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: 1fr 420px;
+            /* 왼쪽 넓게, 오른쪽 고정 */
+            gap: 20px;
+            max-width: 1600px;
+            margin: 0 auto;
+            height: 100vh;
+            /* 화면 전체 높이 사용 */
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        /* 2. 왼쪽: 입력 폼 (독립 스크롤) */
+        .card {
+            background: #fff;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            overflow-y: auto;
+            /* 내용 많으면 여기서만 스크롤 */
+            height: 100%;
+            box-sizing: border-box;
+        }
+
+        /* 3. 오른쪽: 리스트 영역 (독립 스크롤) */
+        .list-wrapper {
+            background: #fff;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            overflow: hidden;
+            /* 헤더 고정을 위해 */
+        }
+
+        .list-header {
+            padding: 20px;
+            border-bottom: 2px solid #eee;
+            background: #fff;
+            flex-shrink: 0;
+        }
+
+        .list-scroll-area {
+            flex: 1;
+            overflow-y: auto;
+            /* 리스트만 스크롤 */
+            padding: 10px;
+            background: #fdfdfd;
+        }
+
+        /* 공통 스타일 */
+        h2 {
+            margin-top: 0;
+            color: var(--dark);
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #555;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 1rem;
+        }
+
+        .country-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 5px;
+            background: #fafafa;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #eee;
+        }
+
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            font-weight: normal;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+
+        .checkbox-label input {
+            width: auto;
+            margin-right: 5px;
+        }
+
+        .dynamic-country-box {
+            background: #FFF0F0;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 10px;
+            border: 1px dashed var(--primary);
+            animation: slideDown 0.3s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .sub-label {
+            font-size: 0.85rem;
+            color: #666;
+            margin-bottom: 3px;
+            font-weight: normal;
+        }
+
+        .sub-input {
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+        }
+
+        .btn-row {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            color: #fff;
+            font-size: 1rem;
+            transition: 0.2s;
+        }
+
+        .btn-save {
+            background: var(--primary);
+        }
+
+        .btn-save:hover {
+            background: #ff6666;
+        }
+
+        .btn-new {
+            background: var(--secondary);
+            color: #333;
+        }
+
+        .btn-delete {
+            background: #ccc;
+        }
+
+        .btn-delete:hover {
+            background: #ff4444;
+        }
+
+        /* === 4. 그룹화 스타일 (접기/펼치기) === */
+        .group-header {
+            background: #eee;
+            color: #333;
+            padding: 12px 15px;
+            margin-top: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: 0.2s;
+            user-select: none;
+        }
+
+        .group-header:hover {
+            background: #e0e0e0;
+        }
+
+        .group-header .count {
+            background: #999;
+            color: #fff;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+        }
+
+        .group-header.active {
+            background: var(--header-bg);
+            color: var(--dark);
+            border: 1px solid var(--primary);
+        }
+
+        .group-header.active .count {
+            background: var(--primary);
+        }
+
+        .group-list {
+            display: none;
+            /* 기본 숨김 (JS로 처리) */
+            padding: 5px 0;
+            animation: fadeIn 0.3s;
+        }
+
+        .group-list.show {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* 광고 아이템 */
+        .ad-item {
+            background: #fff;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            border: 1px solid #eee;
+            transition: 0.2s;
+            position: relative;
+        }
+
+        .ad-item:hover {
+            transform: translateX(5px);
+            border-color: var(--primary);
+        }
+
+        .ad-item.active {
+            border: 2px solid var(--primary);
+            background: #fff0f0;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 5px;
+            font-size: 0.8rem;
+            color: #fff;
+            margin-right: 5px;
+        }
+
+        .bg-green {
+            background: #4CAF50;
+        }
+
+        .bg-gray {
+            background: #9E9E9E;
+        }
+
+        .date-info {
+            font-size: 0.8rem;
+            color: #999;
+            margin-top: 5px;
+        }
+
+        /* 반응형 */
+        @media (max-width: 900px) {
+
+            html,
+            body {
+                overflow: auto;
+                height: auto;
+            }
+
+            .container {
+                display: block;
+                height: auto;
+            }
+
+            .card {
+                height: auto;
+                margin-bottom: 20px;
+                overflow: visible;
+            }
+
+            .list-wrapper {
+                height: 600px;
+            }
+
+            /* 모바일에서는 리스트 높이 제한 */
+        }
+
+        .nav-home {
+            background: #fff;
+            color: #4A90E2;
+            padding: 7px 14px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 600;
+            font-family: inherit;
+            margin-right: 8px;
+            display: inline-block;
+            flex: 0 0 auto;
+            min-width: auto;
+            border: 1.5px solid #4A90E2;
+            transition: background 0.15s, color 0.15s;
+        }
+        .nav-home:hover {
+            background: #4A90E2;
+            color: #fff;
+        }
+    </style>
+
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-auth-compat.js"></script>
+</head>
+
+<body>
+
+    <div id="authBar"
+        style="display:flex; align-items:center; gap:12px; padding:10px 20px; background:#fff; border-bottom:1px solid #eee; font-size:0.9rem;">
+        <a href="admin.html" class="nav-home">🏠 홈</a>
+        <span id="authStatus" style="color:#555;">🔒 로그인 필요</span>
+        <div style="margin-left:auto; display:flex; gap:8px;">
+            <button id="btnLogin" onclick="adminLogin()"
+                style="background:#4A90E2; color:#fff; border:none; padding:6px 14px; border-radius:6px; cursor:pointer; font-size:0.85rem;">Google
+                로그인</button>
+            <button id="btnLogout" onclick="adminLogout()" style="display:none; background:#ccc; color:#333; border:none; padding:6px 14px; border-radius:6px; cursor:pointer; font-size:0.85rem;">로그아웃</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="card">
+            <h2>🛠️ 광고 설정 (Editor)</h2>
+
+            <div class="form-group">
+                <label>캠페인 ID</label>
+                <input type="text" id="inpId" placeholder="(자동생성)">
+            </div>
+            <div class="form-group"><label>광고 제목</label><input type="text" id="inpTitle"></div>
+
+            <div class="btn-row" style="margin:0 0 15px 0;">
+                <div class="form-group" style="flex:1;"><label>위치 (Position)</label>
+                    <select id="selPos">
+                        <option value="index_top">메인 상단 (index_top)</option>
+                        <option value="index_mid">메인 중간 (index_mid)</option>
+                        <option value="index_content">인피드 광고 (index_content)</option>
+                        <option value="download_top">다운로드 상단 (download_top)</option>
+                        <option value="download_bot">다운로드 하단 (download_bot)</option>
+                        <option value="view_bottom">상세 하단 (view_bottom)</option>
+                        <option value="view_krMarket">상세 하단 마켓 배너 (view_krMarket)</option>
+                        <option value="side_left">PC 좌측 배너 (side_left)</option>
+                        <option value="side_right">PC 우측 배너 (side_right)</option>
+                    </select>
+                </div>
+                <div class="form-group" style="flex:1;"><label>가중치</label><input type="number" id="inpWeight" value="1">
+                </div>
+            </div>
+
+            <div class="form-group"><label>📅 기간</label>
+                <div style="display:flex; gap:10px;"><input type="date" id="inpStart"><span
+                        style="align-self:center;">~</span><input type="date" id="inpEnd"></div>
+            </div>
+
+            <hr style="margin:20px 0; border:0; border-top:1px dashed #ddd;">
+
+            <h3 style="margin-bottom:10px; color:#555;">🌍 기본 설정 (Default)</h3>
+            <div class="form-group"><label>🖼️ 모바일 이미지 (파일명)</label><input type="text" id="inpImgDefault"
+                    placeholder="예: mobile_main.jpg"></div>
+            <div class="form-group"><label>🖥️ PC 이미지 (파일명)</label><input type="text" id="inpPcDefault"
+                    placeholder="예: pc_main.jpg"></div>
+            <div class="form-group"><label>🔗 클릭 링크</label><input type="text" id="inpLinkDefault"
+                    placeholder="https://..."></div>
+
+            <hr style="margin:20px 0; border:0; border-top:1px dashed #ddd;">
+
+            <div class="form-group">
+                <label>🏳️ 국가별 맞춤 설정</label>
+                <div class="country-grid">
+                    <label class="checkbox-label"><input type="checkbox" name="country" value="KR"
+                            onchange="renderDynamicFields()">🇰🇷 한국</label>
+                    <label class="checkbox-label"><input type="checkbox" name="country" value="JP"
+                            onchange="renderDynamicFields()">🇯🇵 일본</label>
+                    <label class="checkbox-label"><input type="checkbox" name="country" value="US"
+                            onchange="renderDynamicFields()">🇺🇸 미국</label>
+                    <label class="checkbox-label"><input type="checkbox" name="country" value="GB"
+                            onchange="renderDynamicFields()">🇬🇧 영국</label>
+                    <label class="checkbox-label"><input type="checkbox" name="country" value="EU"
+                            onchange="renderDynamicFields()">🇪🇺 유럽</label>
+                    <label class="checkbox-label"><input type="checkbox" name="country" value="VN"
+                            onchange="renderDynamicFields()">🇻🇳 베트남</label>
+                    <label class="checkbox-label"><input type="checkbox" name="country" value="ID"
+                            onchange="renderDynamicFields()">🇮🇩 인니</label>
+                    <label class="checkbox-label"><input type="checkbox" name="country" value="SA"
+                            onchange="renderDynamicFields()">💃 남미</label>
+                </div>
+            </div>
+
+            <div id="dynamicFieldsArea"></div>
+
+            <hr style="margin:20px 0; border:0; border-top:1px dashed #ddd;">
+
+            <div class="form-group"><label>🎯 타겟 콘텐츠 ID</label><input type="text" id="inpTargetIds"
+                    placeholder="AC001, AC002"></div>
+            <div class="form-group"><label>스폰서</label><input type="text" id="inpSponsor" value="자체광고"></div>
+            <div class="form-group"><label class="checkbox-label" style="color:var(--primary);"><input type="checkbox"
+                        id="inpActive" checked> 활성화 (ON)</label></div>
+
+            <div class="btn-row">
+                <button class="btn btn-new" onclick="resetForm()">🔄 초기화</button>
+                <button class="btn btn-save" onclick="saveAd()">💾 저장</button>
+                <button class="btn btn-delete" onclick="deleteAd()">🗑️ 삭제</button>
+            </div>
+
+            <hr style="margin:20px 0; border:0; border-top:1px dashed #ddd;">
+
+            <div style="background:#fff8e1; border-radius:8px; padding:12px; font-size:0.85rem;">
+                <strong>🌱 기본 광고 시드 (adData.js → Firestore)</strong>
+                <p style="margin:6px 0; color:#666;">adData.js의 10개 기본 광고를 Firestore에 일괄 업로드합니다. 기존 문서가 있으면 merge됩니다.</p>
+                <button class="btn" style="background:#ffb74d; color:#fff;" onclick="seedDefaults()">📤 기본 광고 업로드</button>
+            </div>
+        </div>
+
+        <div class="list-wrapper">
+            <div class="list-header">
+                <h3 style="margin:0;">📑 광고 목록</h3>
+                <div style="font-size:0.85rem; color:#888; margin-top:5px;">위치별로 그룹화되어 표시됩니다.</div>
+            </div>
+            <div class="list-scroll-area" id="adListContainer">
+                <div style="padding:20px; text-align:center;">로딩 중...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ★ R2 이미지 서버 주소
+        const BASE = "https://assets.armiicraft.com/ads/";
+
+        // Firebase 설정
+        const firebaseConfig = {
+            apiKey: "AIzaSyCXMgnGNre88yJaiZKztllyw5C32CpT5sY",
+            authDomain: "armii-a84c1.firebaseapp.com",
+            projectId: "armii-a84c1",
+            storageBucket: "armii-a84c1.firebasestorage.app",
+            messagingSenderId: "702609400820",
+            appId: "1:702609400820:web:2743d1c316e2b513f0cfa1"
+        };
+
+        let db;
+        let fsAuth = null;
+        let currentAdmin = null;
+        let isAdmin = false;
+        try {
+            if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+            db = firebase.firestore();
+            fsAuth = firebase.auth();
+
+            fsAuth.onAuthStateChanged(async (user) => {
+                const authStatus = document.getElementById('authStatus');
+                const btnLogin = document.getElementById('btnLogin');
+                const btnLogout = document.getElementById('btnLogout');
+
+                if (user) {
+                    currentAdmin = user;
+                    try {
+                        const adminDoc = await db.collection('admins').doc(user.uid).get();
+                        isAdmin = adminDoc.exists;
+                    } catch (e) {
+                        isAdmin = false;
+                    }
+
+                    if (isAdmin) {
+                        authStatus.innerHTML = `✅ <strong>${user.displayName || user.email}</strong> (관리자)`;
+                        authStatus.style.color = '#28a745';
+                    } else {
+                        authStatus.innerHTML = `⚠️ <strong>${user.email}</strong> — 관리자 권한 없음 (admins 컬렉션에 UID 등록 필요: <code style="background:#eee; padding:2px 6px;">${user.uid}</code>)`;
+                        authStatus.style.color = '#dc3545';
+                    }
+
+                    btnLogin.style.display = 'none';
+                    btnLogout.style.display = 'inline-block';
+                } else {
+                    currentAdmin = null;
+                    isAdmin = false;
+                    authStatus.innerHTML = '🔒 로그인 필요';
+                    authStatus.style.color = '#555';
+                    btnLogin.style.display = 'inline-block';
+                    btnLogout.style.display = 'none';
+                }
+            });
+        } catch (e) { console.error(e); alert("Firebase 오류"); }
+
+        async function adminLogin() {
+            const provider = new firebase.auth.GoogleAuthProvider();
+            try {
+                await fsAuth.signInWithPopup(provider);
+            } catch (e) {
+                alert('로그인 실패: ' + e.message);
+            }
+        }
+
+        async function adminLogout() {
+            await fsAuth.signOut();
+        }
+
+        // ── adData.js 기본 광고 10개 (인라인 복사본) ──
+        // ★ imageUrl은 반드시 full URL (addBase/stripBase 사이클과 충돌 방지)
+        const AD_BASE = "https://assets.armiicraft.com/ads/";
+        const DEFAULT_ADS = [
+            { id: "local_def_top", title: "상단 기본 광고", position: "index_top", weight: 1, isActive: true, startDate: "2000-01-01", endDate: "9999-12-31",
+              imageUrl: { default: AD_BASE + "mainbanner_head_mobile.webp" },
+              pcImageUrl: { default: AD_BASE + "mainbanner_head_pc.webp" },
+              linkUrl: { default: "https://www.youtube.com/@Cheetahboo_KR" },
+              targetCountry: ["ALL"], targetIds: ["ALL"], sponsor: "자체광고" },
+            { id: "local_def_mid", title: "중단 기본 광고", position: "index_mid", weight: 1, isActive: true, startDate: "2000-01-01", endDate: "9999-12-31",
+              imageUrl: { default: AD_BASE + "mainbanner_footer_mobile.webp" },
+              pcImageUrl: { default: AD_BASE + "mainbanner_footer_pc.webp" },
+              linkUrl: { default: "https://www.youtube.com/@armiicraft" },
+              targetCountry: ["ALL"], targetIds: ["ALL"], sponsor: "자체광고" },
+            { id: "local_def_bot", title: "상세 하단 기본 광고", position: "view_bottom", weight: 1, isActive: true, startDate: "2000-01-01", endDate: "9999-12-31",
+              imageUrl: { default: AD_BASE + "view_krMarket.webp" },
+              pcImageUrl: { default: AD_BASE + "view_krMarket.webp" },
+              linkUrl: { default: "https://macovillshop.cafe24.com/skin-skin7/product/diy-%EC%8A%A4%ED%80%B4%EC%8B%9C%EB%B6%81-%EA%B0%95%EC%95%84%EC%A7%80-%EB%AF%B8%EC%9A%A9%EC%8B%A4/118/category/42/display/1/" },
+              targetCountry: ["ALL"], targetIds: ["ALL"], sponsor: "자체광고" },
+            { id: "local_def_kr_market", title: "한국 마켓 배너", position: "view_krMarket", weight: 1, isActive: true, startDate: "2000-01-01", endDate: "9999-12-31",
+              imageUrl: { default: AD_BASE + "view_bottom.webp" },
+              pcImageUrl: { default: AD_BASE + "view_bottom.webp" },
+              linkUrl: { default: "https://armiicraft.shop/" },
+              targetCountry: ["ALL"], targetIds: ["ALL"], sponsor: "자체광고" },
+            { id: "local_def_infeed", title: "벨리곰 매치랜드", position: "index_content", weight: 1, isActive: true, startDate: "2000-01-01", endDate: "9999-12-31",
+              imageUrl: { default: AD_BASE + "testAD11.webp" },
+              pcImageUrl: { default: AD_BASE + "testAD11.webp" },
+              linkUrl: { default: "https://play.google.com/store/apps/details?id=com.macovill.bellygom.aos&hl=ko" },
+              targetCountry: ["ALL"], targetIds: ["ALL"], sponsor: "자체광고" },
+            { id: "local_def_infeed2", title: "벨리곰 버블팝", position: "index_content", weight: 1, isActive: true, startDate: "2000-01-01", endDate: "9999-12-31",
+              imageUrl: { default: AD_BASE + "testAD10.webp" },
+              pcImageUrl: { default: AD_BASE + "testAD10.webp" },
+              linkUrl: { default: "https://play.google.com/store/apps/details?id=com.macovill.bubblegame.android&hl=ko" },
+              targetCountry: ["ALL"], targetIds: ["ALL"], sponsor: "자체광고" },
+            { id: "local_def_left", title: "기본 광고 - 좌측 배너", position: "side_left", weight: 1, isActive: true, startDate: "2000-01-01", endDate: "9999-12-31",
+              imageUrl: { default: AD_BASE + "wingbanner_L.webp" },
+              pcImageUrl: { default: AD_BASE + "wingbanner_L.webp" },
+              linkUrl: { default: "https://www.macovill.com/" },
+              targetCountry: ["ALL"], targetIds: ["ALL"], sponsor: "자체광고" },
+            { id: "local_def_right", title: "기본 광고 - 우측 배너", position: "side_right", weight: 1, isActive: true, startDate: "2000-01-01", endDate: "9999-12-31",
+              imageUrl: { default: AD_BASE + "wingbanner_R.webp" },
+              pcImageUrl: { default: AD_BASE + "wingbanner_R.webp" },
+              linkUrl: { default: "https://www.macovill.com/" },
+              targetCountry: ["ALL"], targetIds: ["ALL"], sponsor: "자체광고" },
+            { id: "local_def_dl_top", title: "다운로드 상단 광고", position: "download_top", weight: 1, isActive: true, startDate: "2000-01-01", endDate: "9999-12-31",
+              imageUrl: { default: AD_BASE + "download_top.webp" },
+              pcImageUrl: { default: AD_BASE + "download_top.webp" },
+              linkUrl: { default: "https://armiicraft.shop/" },
+              targetCountry: ["ALL"], targetIds: ["ALL"], sponsor: "자체광고" },
+            { id: "local_def_dl_bot", title: "다운로드 하단 광고", position: "download_bot", weight: 1, isActive: true, startDate: "2000-01-01", endDate: "9999-12-31",
+              imageUrl: { default: AD_BASE + "download_bot.webp" },
+              pcImageUrl: { default: AD_BASE + "download_bot.webp" },
+              linkUrl: { default: "https://www.youtube.com/@Cheetahboo_KR" },
+              targetCountry: ["ALL"], targetIds: ["ALL"], sponsor: "자체광고" }
+        ];
+
+        async function seedDefaults() {
+            if (!isAdmin) { alert('관리자 로그인이 필요합니다.'); return; }
+            if (!confirm(`${DEFAULT_ADS.length}개 기본 광고를 Firestore에 업로드합니다.\n기존 같은 ID 문서가 있으면 merge됩니다. 진행할까요?`)) return;
+
+            let ok = 0, fail = 0;
+            for (const ad of DEFAULT_ADS) {
+                const doc = {
+                    ...ad,
+                    startDate: new Date(ad.startDate + "T00:00:00"),
+                    endDate: new Date(ad.endDate + "T23:59:59")
+                };
+                try {
+                    await db.collection('ad_campaigns').doc(ad.id).set(doc, { merge: true });
+                    ok++;
+                } catch (e) {
+                    console.error('seed fail', ad.id, e);
+                    fail++;
+                }
+            }
+            alert(`✅ ${ok}개 업로드 완료${fail ? ` (${fail}개 실패)` : ''}`);
+            loadAdList();
+        }
+
+        let currentDocId = null;
+        let currentDataBuffer = {};
+        let openGroups = {}; // 그룹 열림/닫힘 상태 저장용
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadAdList();
+            document.getElementById('inpStart').value = new Date().toISOString().slice(0, 10);
+            document.getElementById('inpEnd').value = "2026-12-31";
+        });
+
+        // === 1. 리스트 불러오기 (그룹화 로직 적용) ===
+        function loadAdList() {
+            db.collection('ad_campaigns').orderBy('startDate', 'desc').onSnapshot(snapshot => {
+                const listEl = document.getElementById('adListContainer');
+                listEl.innerHTML = "";
+
+                // 1) 데이터 그룹화 (Dictionary)
+                const grouped = {
+                    'index_top': [],
+                    'index_mid': [],
+                    'index_content': [],
+                    'download_top': [],
+                    'download_bot': [],
+                    'view_bottom': [],
+                    'side_left': [],
+                    'side_right': [],
+                    'etc': []
+                };
+
+                const positionNames = {
+                    'index_top': '메인 상단',
+                    'index_mid': '메인 중간',
+                    'index_content': '인피드 광고',
+                    'download_top': '다운로드 상단',
+                    'download_bot': '다운로드 하단',
+                    'view_bottom': '상세 하단',
+                    'side_left': 'PC 좌측 배너',
+                    'side_right': 'PC 우측 배너',
+                    'etc': '기타'
+                };
+
+                snapshot.forEach(doc => {
+                    const data = doc.data();
+                    data.id = doc.id; // ID 포함
+
+                    if (grouped[data.position]) {
+                        grouped[data.position].push(data);
+                    } else {
+                        grouped['etc'].push(data);
+                    }
+                });
+
+                // 2) 그룹별 렌더링
+                Object.keys(grouped).forEach(posKey => {
+                    const items = grouped[posKey];
+                    if (items.length === 0) return; // 데이터 없으면 그룹 표시 안 함
+
+                    const isOpen = openGroups[posKey] !== false; // 기본값 True (열림)
+                    const arrow = isOpen ? '▼' : '▶';
+                    const showClass = isOpen ? 'show' : '';
+                    const activeClass = isOpen ? 'active' : '';
+
+                    // 그룹 헤더 생성
+                    const groupHtml = `
+                    <div class="group-header ${activeClass}" onclick="toggleGroup('${posKey}')">
+                        <span>${positionNames[posKey] || posKey} ${arrow}</span>
+                        <span class="count">${items.length}개</span>
+                    </div>
+                    <div id="group_${posKey}" class="group-list ${showClass}">
+                        </div>
+                `;
+                    listEl.insertAdjacentHTML('beforeend', groupHtml);
+
+                    // 그룹 내부 아이템 추가
+                    const groupContainer = listEl.querySelector(`#group_${posKey}`);
+                    items.forEach(data => {
+                        const isActive = data.isActive ? 'bg-green' : 'bg-gray';
+                        const sDate = data.startDate ? (data.startDate.toDate ? data.startDate.toDate().toISOString().slice(0, 10) : "") : "";
+                        const eDate = data.endDate ? (data.endDate.toDate ? data.endDate.toDate().toISOString().slice(0, 10) : "") : "";
+
+                        const div = document.createElement('div');
+                        div.className = 'ad-item';
+                        if (currentDocId === data.id) div.classList.add('active'); // 현재 선택된거 표시
+
+                        div.innerHTML = `
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <strong style="font-size:1rem;">${data.title}</strong>
+                            <span class="badge ${isActive}">${data.isActive ? 'ON' : 'OFF'}</span>
+                        </div>
+                        <div style="font-size:0.8rem; color:#666; margin-top:4px;">
+                            ID: ${data.id}
+                        </div>
+                        <div class="date-info">📅 ${sDate} ~ ${eDate}</div>
+                    `;
+                        div.onclick = () => loadForm(data.id, data);
+                        groupContainer.appendChild(div);
+                    });
+                });
+            });
+        }
+
+        // 그룹 토글 함수
+        window.toggleGroup = function (key) {
+            const listDiv = document.getElementById(`group_${key}`);
+            const headerDiv = listDiv.previousElementSibling;
+
+            if (listDiv.classList.contains('show')) {
+                listDiv.classList.remove('show');
+                headerDiv.classList.remove('active');
+                headerDiv.querySelector('span').innerText = headerDiv.querySelector('span').innerText.replace('▼', '▶');
+                openGroups[key] = false; // 상태 저장
+            } else {
+                listDiv.classList.add('show');
+                headerDiv.classList.add('active');
+                headerDiv.querySelector('span').innerText = headerDiv.querySelector('span').innerText.replace('▶', '▼');
+                openGroups[key] = true; // 상태 저장
+            }
+        };
+
+        // === 2. 폼 채우기 ===
+        function loadForm(id, data) {
+            currentDocId = id;
+            currentDataBuffer = {};
+
+            // 리스트 하이라이트 갱신
+            document.querySelectorAll('.ad-item').forEach(el => el.classList.remove('active'));
+            if (event && event.currentTarget) event.currentTarget.classList.add('active');
+
+            // 기본 정보
+            document.getElementById('inpId').value = id;
+            document.getElementById('inpTitle').value = data.title || "";
+            document.getElementById('selPos').value = data.position || "index_top";
+            document.getElementById('inpWeight').value = data.weight || 1;
+            document.getElementById('inpSponsor').value = data.sponsor || "";
+            document.getElementById('inpActive').checked = data.isActive;
+            document.getElementById('inpTargetIds').value = (data.targetIds && data.targetIds[0] !== 'ALL') ? data.targetIds.join(", ") : "";
+
+            if (data.startDate) {
+                let d = data.startDate.toDate ? data.startDate.toDate() : new Date(data.startDate);
+                document.getElementById('inpStart').value = d.toISOString().slice(0, 10);
+            }
+            if (data.endDate) {
+                let d = data.endDate.toDate ? data.endDate.toDate() : new Date(data.endDate);
+                document.getElementById('inpEnd').value = d.toISOString().slice(0, 10);
+            }
+
+            document.getElementById('inpImgDefault').value = stripBase(data.imageUrl?.default);
+            document.getElementById('inpPcDefault').value = stripBase(data.pcImageUrl?.default);
+
+            if (typeof data.linkUrl === 'string') {
+                document.getElementById('inpLinkDefault').value = data.linkUrl;
+            } else {
+                document.getElementById('inpLinkDefault').value = data.linkUrl?.default || "";
+            }
+
+            document.querySelectorAll('input[name="country"]').forEach(cb => cb.checked = false);
+            if (data.targetCountry && !data.targetCountry.includes('ALL')) {
+                data.targetCountry.forEach(code => {
+                    const cb = document.querySelector(`input[name="country"][value="${code}"]`);
+                    if (cb) cb.checked = true;
+
+                    if (data.imageUrl && data.imageUrl[code]) currentDataBuffer[`inp_${code}_img`] = stripBase(data.imageUrl[code]);
+                    if (data.pcImageUrl && data.pcImageUrl[code]) currentDataBuffer[`inp_${code}_pc`] = stripBase(data.pcImageUrl[code]);
+                    if (data.linkUrl && typeof data.linkUrl === 'object' && data.linkUrl[code]) currentDataBuffer[`inp_${code}_link`] = data.linkUrl[code];
+                });
+            }
+            renderDynamicFields();
+        }
+
+        // === 3. 동적 필드 렌더링 ===
+        function renderDynamicFields() {
+            const container = document.getElementById('dynamicFieldsArea');
+            container.querySelectorAll('input').forEach(inp => {
+                currentDataBuffer[inp.id] = inp.value;
+            });
+
+            container.innerHTML = "";
+            const checkedBoxes = document.querySelectorAll('input[name="country"]:checked');
+
+            checkedBoxes.forEach(cb => {
+                const country = cb.value;
+                const valImg = currentDataBuffer[`inp_${country}_img`] || "";
+                const valPc = currentDataBuffer[`inp_${country}_pc`] || "";
+                const valLink = currentDataBuffer[`inp_${country}_link`] || "";
+
+                const html = `
+                <div class="dynamic-country-box">
+                    <strong style="color:var(--primary); display:block; margin-bottom:10px;">🏳️ ${country} 전용 설정</strong>
+                    <label class="sub-label">📱 모바일 이미지</label>
+                    <input type="text" class="sub-input dyn-img" data-country="${country}" id="inp_${country}_img" value="${valImg}" placeholder="${country}_mobile.jpg">
+                    <label class="sub-label">🖥️ PC 이미지</label>
+                    <input type="text" class="sub-input dyn-pc" data-country="${country}" id="inp_${country}_pc" value="${valPc}" placeholder="${country}_pc.jpg">
+                    <label class="sub-label">🔗 링크</label>
+                    <input type="text" class="sub-input dyn-link" data-country="${country}" id="inp_${country}_link" value="${valLink}" placeholder="https://...">
+                </div>
+            `;
+                container.insertAdjacentHTML('beforeend', html);
+            });
+        }
+
+        // === 4. 저장 및 헬퍼 ===
+        async function saveAd() {
+            if (!isAdmin) { alert('관리자 로그인이 필요합니다.'); return; }
+            if (!confirm("저장하시겠습니까?")) return;
+            let docId = document.getElementById('inpId').value.trim();
+            if (!docId) docId = "camp_" + Date.now();
+
+            const countries = [];
+            document.querySelectorAll('input[name="country"]:checked').forEach(cb => countries.push(cb.value));
+            if (countries.length === 0) countries.push('ALL');
+
+            const defImg = addBase(document.getElementById('inpImgDefault').value.trim());
+            const defPc = addBase(document.getElementById('inpPcDefault').value.trim());
+            const defLink = document.getElementById('inpLinkDefault').value.trim();
+
+            const imageUrl = { "default": defImg };
+            const pcImageUrl = defPc ? { "default": defPc } : null;
+            const linkUrl = defLink ? { "default": defLink } : {};
+
+            document.querySelectorAll('.dynamic-country-box').forEach(box => {
+                const imgInput = box.querySelector('.dyn-img');
+                const pcInput = box.querySelector('.dyn-pc');
+                const linkInput = box.querySelector('.dyn-link');
+                const country = imgInput.getAttribute('data-country');
+
+                if (imgInput.value.trim()) imageUrl[country] = addBase(imgInput.value.trim());
+                if (pcInput.value.trim()) {
+                    if (!pcImageUrl) pcImageUrl = {};
+                    pcImageUrl[country] = addBase(pcInput.value.trim());
+                }
+                if (linkInput.value.trim()) linkUrl[country] = linkInput.value.trim();
+            });
+
+            if (Object.keys(linkUrl).length > 0 && !linkUrl['default']) linkUrl['default'] = Object.values(linkUrl)[0];
+
+            let tIds = ['ALL'];
+            const tVal = document.getElementById('inpTargetIds').value.trim();
+            if (tVal) tIds = tVal.split(',').map(s => s.trim());
+
+            const newData = {
+                id: docId,
+                title: document.getElementById('inpTitle').value,
+                position: document.getElementById('selPos').value,
+                weight: parseInt(document.getElementById('inpWeight').value) || 1,
+                sponsor: document.getElementById('inpSponsor').value,
+                isActive: document.getElementById('inpActive').checked,
+                targetCountry: countries,
+                targetIds: tIds,
+                startDate: new Date(document.getElementById('inpStart').value + "T00:00:00"),
+                endDate: new Date(document.getElementById('inpEnd').value + "T23:59:59"),
+                imageUrl: imageUrl,
+                pcImageUrl: pcImageUrl,
+                linkUrl: linkUrl
+            };
+
+            try {
+                await db.collection('ad_campaigns').doc(docId).set(newData, { merge: true });
+                alert("✅ 저장 완료!");
+                if (!currentDocId) resetForm();
+            } catch (e) { console.error(e); alert("저장 실패"); }
+        }
+
+        function addBase(val) { if (!val) return ""; if (val.startsWith("http")) return val; return BASE + val; }
+        function stripBase(val) { if (!val) return ""; return val.replace(BASE, "").replace("https://assets.armiicraft.com/ad/", ""); }
+        async function deleteAd() {
+            if (!isAdmin) { alert('관리자 로그인이 필요합니다.'); return; }
+            const id = document.getElementById('inpId').value.trim();
+            if (!id || !confirm("삭제?")) return;
+            try { await db.collection('ad_campaigns').doc(id).delete(); alert("삭제됨"); resetForm(); } catch (e) { alert("오류"); }
+        }
+        function resetForm() {
+            currentDocId = null; currentDataBuffer = {};
+            document.getElementById('inpId').value = ""; document.getElementById('inpTitle').value = "";
+            document.getElementById('inpImgDefault').value = ""; document.getElementById('inpPcDefault').value = "";
+            document.getElementById('inpLinkDefault').value = ""; document.getElementById('inpTargetIds').value = "";
+            document.querySelectorAll('input[name="country"]').forEach(cb => cb.checked = false);
+            renderDynamicFields();
+            document.querySelectorAll('.ad-item').forEach(el => el.classList.remove('active'));
+        }
+    </script>
+</body>
+
+</html>

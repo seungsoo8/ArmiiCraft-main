@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>아르미의 미니 힐링 연구소 - 기획안</title>
+    <style>
+        :root {
+            --bg-color: #FFF9F0;
+            --paper-white: #FFFFFF;
+            --primary-pink: #FFB7B2;
+            --secondary-mint: #B5EAD7;
+            --accent-purple: #C7CEEA;
+            --text-color: #555555;
+            --shadow: 4px 4px 0px rgba(0,0,0,0.1);
+        }
+
+        body {
+            font-family: 'Jua', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            background-image: radial-gradient(#E2E2E2 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            color: #FF6F61;
+            text-shadow: 3px 3px 0px #FFD3B6;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.5rem;
+            color: #888;
+            background: var(--paper-white);
+            display: inline-block;
+            padding: 10px 20px;
+            border-radius: 20px;
+            border: 2px dashed #FFB7B2;
+        }
+
+        /* 스티커 효과 섹션 스타일 */
+        section {
+            background: var(--paper-white);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 40px;
+            box-shadow: var(--shadow);
+            border: 3px solid #eee;
+            position: relative;
+        }
+
+        section::before {
+            content: '';
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 30px;
+            background-color: rgba(255, 255, 255, 0.5);
+            border: 1px solid #ddd;
+            transform: rotate(-2deg);
+            background: repeating-linear-gradient(
+                45deg,
+                var(--primary-pink),
+                var(--primary-pink) 10px,
+                #fff 10px,
+                #fff 20px
+            );
+            box-shadow: 2px 2px 3px rgba(0,0,0,0.1);
+            z-index: 10;
+        }
+
+        h2 {
+            color: #FF9AA2;
+            border-bottom: 2px dashed #FF9AA2;
+            padding-bottom: 10px;
+            margin-top: 0;
+        }
+
+        /* 이미지 플레이스홀더 */
+        .img-placeholder {
+            width: 100%;
+            height: 300px;
+            background-color: #f0f0f0;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            color: #aaa;
+            font-size: 1.2rem;
+            border: 2px dashed #ccc;
+            overflow: hidden;
+        }
+        
+        .img-placeholder img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* 핵심 흐름 카드 */
+        .flow-container {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .flow-card {
+            flex: 1;
+            min-width: 180px;
+            background: #fff;
+            border: 2px solid var(--secondary-mint);
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 3px 3px 0px var(--secondary-mint);
+        }
+
+        .flow-icon {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        /* 로드맵 테이블 */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background-color: var(--accent-purple);
+            color: #fff;
+            border-radius: 5px 5px 0 0;
+        }
+
+        tr:hover {
+            background-color: #f9f9f9;
+        }
+
+        .tag {
+            display: inline-block;
+            background: #eee;
+            padding: 3px 8px;
+            border-radius: 5px;
+            font-size: 0.8rem;
+            margin-right: 5px;
+            color: #666;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 50px;
+            color: #aaa;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>아르미의 미니 힐링 연구소</h1>
+        <div class="subtitle">🎮 Phaser + TS 기반 방치형 힐링 시뮬레이션</div>
+    </header>
+
+    <section>
+        <h2>🔄 Core Loop: 힐링의 순환</h2>
+        <div class="flow-container">
+            <div class="flow-card">
+                <div class="flow-icon">🌳</div>
+                <h3>1. 채집 (정원)</h3>
+                <p>스티커, 색종이 등<br>DIY 재료 수집</p>
+            </div>
+            <div class="flow-card">
+                <div class="flow-icon">✂️</div>
+                <h3>2. 제작 (연구실)</h3>
+                <p>재료를 조합해<br>'DIY 키트' 제작</p>
+            </div>
+            <div class="flow-card">
+                <div class="flow-icon">💰</div>
+                <h3>3. 판매 (마을)</h3>
+                <p>상점에 납품하여<br>하트 코인 획득</p>
+            </div>
+            <div class="flow-card">
+                <div class="flow-icon">🛋️</div>
+                <h3>4. 꾸미기 (연구실)</h3>
+                <p>가구 구매 및 배치<br>나만의 연구실 완성</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h2>🗺️ World Map & Scenes</h2>
+        
+        <h3>🏠 Scene 1: 아르미의 연구실 (Main)</h3>
+        <div class="img-placeholder">
+            <img src="armii_1.png" alt="[이미지 공간: 어수선하지만 따뜻한 느낌의 DIY 연구실 전경]">
+        </div>
+        <ul>
+            <li><strong>기능:</strong> 하우징(꾸미기), 크래프팅, 휴식</li>
+            <li><strong>초기 상태:</strong> 짐이 쌓여있는 낡은 공간 → 점차 발전</li>
+            <li><strong>Phaser Tech:</strong>
+                <span class="tag">Grid System (자석 배치)</span>
+                <span class="tag">Z-index Layering (깊이감)</span>
+            </li>
+        </ul>
+
+        <hr style="border: 0; border-top: 2px dashed #eee; margin: 30px 0;">
+
+        <h3>🌳 Scene 2: 비밀의 정원 (Gathering)</h3>
+        <div class="img-placeholder">
+            <img src="armii_2.png" alt="[이미지 공간: 스티커 나무와 반짝이 연못이 있는 숲]">
+        </div>
+        <ul>
+            <li><strong>기능:</strong> 터치 인터랙션을 통한 재료 수집</li>
+            <li><strong>오브젝트:</strong>
+                <ul>
+                    <li>스티커 나무 (흔들면 스티커 드롭)</li>
+                    <li>반짝이 연못 (낚시/반짝이 가루)</li>
+                    <li>풀 수액 통 (방치형 차오름)</li>
+                </ul>
+            </li>
+        </ul>
+
+        <hr style="border: 0; border-top: 2px dashed #eee; margin: 30px 0;">
+
+        <h3>🏘️ Scene 3: 마을 광장 & 아르미 샵 (Shop)</h3>
+        <div class="img-placeholder">
+            <img src="armii_3.png" alt="[이미지 공간: 아르미 샵 가판대와 동물 친구들이 있는 마을 광장]">
+        </div>
+        <ul>
+            <li><strong>기능:</strong> 아이템 판매, 가구 구매, NPC 대화</li>
+            <li><strong>시스템:</strong>
+                <ul>
+                    <li>판매대: 제작품 등록 및 정산</li>
+                    <li>NPC 퀘스트: "풀이 부족해요 ㅠㅠ" 등의 소소한 의뢰</li>
+                </ul>
+            </li>
+        </ul>
+    </section>
+
+    <section>
+        <h2>📅 10주 완성 개발 로드맵 (Phaser + TS)</h2>
+        <p>※ 핵심 구현 목표: <strong>데이터 기반 인벤토리</strong> & <strong>자유로운 꾸미기 로직</strong></p>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th style="width: 15%">주차</th>
+                    <th style="width: 20%">구분</th>
+                    <th>상세 개발 내용</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>1주</strong></td>
+                    <td>기본 세팅</td>
+                    <td>
+                        • Phaser + Vite + TS 프로젝트 생성<br>
+                        • 3개 Scene (연구실/정원/마을) 전환 구현<br>
+                        • Click to Move 이동 (세로형 한손 조작)
+                    </td>
+                </tr>
+                <tr>
+                    <td><strong>2주</strong></td>
+                    <td>채집 시스템</td>
+                    <td>
+                        • 정원 오브젝트 배치 및 터치 이벤트<br>
+                        • 아이템 드롭 Tween 애니메이션<br>
+                        • <strong>인벤토리 데이터 구조 설계 (★중요)</strong>
+                    </td>
+                </tr>
+                <tr>
+                    <td><strong>3주</strong></td>
+                    <td>상점 & 경제</td>
+                    <td>
+                        • 마을 맵 구성<br>
+                        • HTML/DOM Overlay 활용 상점 UI<br>
+                        • 소지금(Money) 데이터 연동
+                    </td>
+                </tr>
+                <tr>
+                    <td><strong>4주</strong></td>
+                    <td>제작 시스템</td>
+                    <td>
+                        • 조합 로직 (예: 스티커 + 색종이 = 다꾸 세트)<br>
+                        • 제작 완료 이펙트 및 사운드
+                    </td>
+                </tr>
+                <tr>
+                    <td><strong>5~6주</strong></td>
+                    <td>꾸미기 (핵심)</td>
+                    <td>
+                        • 가구 배치 모드 (드래그 & 드롭)<br>
+                        • 설치 가능/불가(Red) 표시 및 회전<br>
+                        • 배치 정보 LocalStorage 저장/로드
+                    </td>
+                </tr>
+                <tr>
+                    <td><strong>7주</strong></td>
+                    <td>리소스 적용</td>
+                    <td>
+                        • 실제 2D 일러스트 에셋 적용 (종이 질감)<br>
+                        • BGM 및 효과음 (ASMR 스타일)
+                    </td>
+                </tr>
+                <tr>
+                    <td><strong>8주</strong></td>
+                    <td>NPC & 마무리</td>
+                    <td>
+                        • NPC 배치 및 말풍선 대화 시스템<br>
+                        • 간단한 납품 퀘스트 및 버그 수정
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <footer>
+        <p>Designed by jaeg | Macovill</p>
+    </footer>
+</div>
+
+</body>
+</html>

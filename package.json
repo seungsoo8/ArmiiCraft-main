@@ -1,0 +1,39 @@
+{
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && node scripts/buildSnapshots.js",
+    "build:vite": "vite build",
+    "build:snapshots": "node scripts/buildSnapshots.js",
+    "preview": "vite preview",
+    "migrate:content": "node scripts/migrateContent.js",
+    "migrate:content:dry": "node scripts/migrateContent.js --dry-run",
+    "admin:add": "node scripts/addAdmin.js",
+    "admin:remove": "node scripts/removeAdmin.js",
+    "admin:list": "node scripts/listAdmin.js",
+    "admin:migrate": "node scripts/migrateAdminSchema.js",
+    "admin:migrate:apply": "node scripts/migrateAdminSchema.js --apply",
+    "admin:role": "node scripts/setAdminRole.js",
+    "emulators": "firebase emulators:start",
+    "emulators:export": "firebase emulators:start --export-on-exit=./emulator-data",
+    "emulators:import": "firebase emulators:start --import=./emulator-data",
+    "emulators:seed": "node scripts/seedEmulator.js",
+    "emulators:test": "node scripts/testRules.js",
+    "emulators:test:functions": "node scripts/testFunctions.js",
+    "fix:imgprefix": "node scripts/fixImagePrefix.js",
+    "fix:imgprefix:dry": "node scripts/fixImagePrefix.js --dry-run",
+    "fix:brand": "node scripts/fixBrand.js",
+    "fix:brand:dry": "node scripts/fixBrand.js --dry-run"
+  },
+  "dependencies": {
+    "@esotericsoftware/spine-phaser-v3": "^4.2.106",
+    "@portone/browser-sdk": "^0.1.9",
+    "firebase": "^12.10.0"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^5.0.0",
+    "firebase-admin": "^13.7.0",
+    "vite": "^7.3.1",
+    "vite-plugin-static-copy": "^3.2.0"
+  }
+}

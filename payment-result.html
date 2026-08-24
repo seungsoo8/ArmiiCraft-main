@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/png" sizes="16x16" href="./src/assets/favicon-16x16.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="./src/assets/favicon-32x32.png">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title>결제 결과 - Armii Craft</title>
+    <link rel="stylesheet" href="./css/common.css">
+    <style>
+        .payresult-main {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 60vh;
+            padding: 24px;
+        }
+        .payresult-box {
+            text-align: center;
+            max-width: 420px;
+            width: 100%;
+            padding: 40px 24px;
+            border-radius: 16px;
+            background: var(--card-bg, #fff);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+        .payresult-spinner {
+            width: 48px;
+            height: 48px;
+            border: 4px solid rgba(120, 90, 200, 0.15);
+            border-top-color: #b794f4;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            animation: payResultSpin 0.9s linear infinite;
+        }
+        @keyframes payResultSpin { to { transform: rotate(360deg); } }
+        .payresult-icon { font-size: 44px; line-height: 1; margin-bottom: 16px; }
+        .payresult-title { font-size: 1.25rem; font-weight: 700; margin-bottom: 10px; }
+        .payresult-desc { font-size: 0.95rem; line-height: 1.6; color: #777; margin-bottom: 26px; word-break: keep-all; }
+        .payresult-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+        .payresult-btn {
+            display: inline-block;
+            padding: 11px 22px;
+            border-radius: 999px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            border: none;
+        }
+        .payresult-btn.primary { background: #cd1e53; color: #fff; }
+        .payresult-btn.secondary { background: rgba(120, 90, 200, 0.1); color: #6b4fa3; }
+    </style>
+    <script type="module" src="/src/main.js"></script>
+</head>
+
+<body>
+    <div class="container">
+        <div id="headerArea"></div>
+
+        <main class="payresult-main">
+            <div class="payresult-box" id="payResultBox">
+                <div class="payresult-spinner" id="payResultSpinner"></div>
+                <div class="payresult-icon" id="payResultIcon" style="display:none;"></div>
+                <h1 class="payresult-title" id="payResultTitle" data-i18n="payResultChecking">결제를 확인하고 있어요...</h1>
+                <p class="payresult-desc" id="payResultDesc"></p>
+                <div class="payresult-actions" id="payResultActions" style="display:none;">
+                    <a class="payresult-btn secondary" id="payResultBackShop" href="/shop.html" data-i18n="payResultBackShop">상점으로 돌아가기</a>
+                    <a class="payresult-btn primary" id="payResultGoMypage" href="/mypage.html" data-i18n="payResultGoMypage">마이페이지에서 확인</a>
+                </div>
+            </div>
+        </main>
+
+        <div id="footerArea"></div>
+    </div>
+
+    <script type="module" src="/src/pages/paymentResult.js"></script>
+</body>
+
+</html>
